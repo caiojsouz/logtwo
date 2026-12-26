@@ -1,3 +1,4 @@
+<img width="2842" height="1408" alt="logtwo" src="https://github.com/user-attachments/assets/a3b5c5b6-b05c-4560-9fcd-195c54350693" />
 # logtwo.
 
 Diário de filmes minimalista para duas pessoas: um único histórico compartilhado, mas cada pessoa dá a própria nota e escreve o próprio comentário.
