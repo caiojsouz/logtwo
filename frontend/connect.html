@@ -15,10 +15,11 @@
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/assets/js/tailwind-config.js"></script>
-    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261230b" />
   </head>
   <body class="min-h-screen bg-zinc-950 font-sans text-zinc-100 antialiased">
     <div class="cinema-bg grain relative min-h-screen overflow-hidden">
+      <div class="ambient" aria-hidden="true"></div>
       <div
         aria-hidden="true"
         class="pointer-events-none absolute left-10 top-0 hidden h-full w-px bg-gradient-to-b from-transparent via-panel/40 to-transparent lg:block"
@@ -67,7 +68,7 @@
 
           <div class="mt-11 grid gap-4 md:grid-cols-2 md:gap-5">
             <article
-              class="group relative overflow-hidden rounded-3xl border border-panel/30 bg-[#0b0d0c]/70 p-7 backdrop-blur-md transition duration-500 hover:border-accent/30 sm:p-8"
+              class="group relative overflow-hidden rounded-3xl glass-card p-7 transition duration-500 hover:border-accent/30 sm:p-8"
             >
               <div
                 aria-hidden="true"
@@ -112,7 +113,7 @@
             </article>
 
             <article
-              class="group relative overflow-hidden rounded-3xl border border-panel/30 bg-panel/[0.06] p-7 backdrop-blur-md transition duration-500 hover:border-accent/30 sm:p-8"
+              class="group relative overflow-hidden rounded-3xl glass-card p-7 transition duration-500 hover:border-accent/30 sm:p-8"
             >
               <div class="flex items-center justify-between">
                 <span class="micro-label">02 — entrar</span>
@@ -173,7 +174,7 @@
 
         <section id="pending-state" class="hidden">
           <div
-            class="mx-auto max-w-xl animate-scale-in rounded-[30px] border border-panel/35 bg-[#0b0d0c]/85 p-7 text-center shadow-cinema backdrop-blur-xl sm:p-10"
+            class="mx-auto max-w-xl animate-scale-in rounded-[30px] glass-card p-7 text-center sm:p-10"
           >
             <div
               class="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-accent/30 bg-accent/[0.06] text-accent"
@@ -264,6 +265,6 @@
     </div>
 
     <script src="/assets/js/config.js"></script>
-    <script type="module" src="/assets/js/connect-page.js"></script>
+    <script type="module" src="/assets/js/connect-page.js?v=20261230b"></script>
   </body>
 </html>

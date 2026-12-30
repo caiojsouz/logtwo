@@ -21,11 +21,11 @@
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/assets/js/tailwind-config.js?v=20261112i"></script>
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261230a" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261230b" />
   </head>
   <body class="min-h-screen bg-zinc-950 font-sans text-zinc-100 antialiased lg:h-screen lg:overflow-hidden">
     <div class="cinema-bg grain relative min-h-screen lg:h-screen">
-      <div id="profile-ambient" class="profile-ambient" aria-hidden="true"></div>
+      <div id="ambient" class="ambient" aria-hidden="true"></div>
       <div class="relative flex min-h-screen flex-col lg:h-screen lg:flex-row">
         <aside
           class="relative z-20 flex shrink-0 flex-col border-b border-panel/20 px-5 py-5 lg:h-screen lg:w-[320px] lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-8 lg:py-8"
@@ -128,7 +128,7 @@
 
         <main class="relative z-10 flex-1 lg:h-screen lg:overflow-y-auto">
           <header
-            class="sticky top-0 z-30 border-b border-panel/15 bg-base/85 px-5 py-5 backdrop-blur-xl lg:px-10 lg:py-6"
+            class="glass-header sticky top-0 z-30 px-5 py-5 lg:px-10 lg:py-6"
           >
             <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
               <div class="shrink-0">
@@ -142,7 +142,7 @@
 
               <div id="search-wrap" class="relative w-full lg:max-w-[440px]">
                 <div
-                  class="flex items-center gap-2.5 rounded-full border border-panel/35 bg-panel/[0.08] px-4 py-2.5 transition focus-within:border-accent/50 focus-within:bg-panel/[0.13]"
+                  class="liquid flex items-center gap-2.5 rounded-full px-4 py-3 transition focus-within:border-white/40"
                 >
                   <svg
                     class="h-4 w-4 shrink-0 text-zinc-400"
@@ -166,7 +166,7 @@
                     aria-expanded="false"
                     aria-controls="search-panel"
                     role="combobox"
-                    class="min-w-0 flex-1 bg-transparent text-sm text-zinc-100 placeholder:text-zinc-400/50 focus:outline-none"
+                    class="min-w-0 flex-1 bg-transparent text-sm text-zinc-100 placeholder:text-zinc-300/70 focus:outline-none"
                   />
                   <span id="search-spinner" class="spinner spinner-light hidden shrink-0"></span>
                   <button
@@ -190,7 +190,7 @@
 
                 <div
                   id="search-panel"
-                  class="hidden absolute left-0 right-0 top-[calc(100%+10px)] z-50 overflow-hidden rounded-2xl border border-panel/40 bg-[#0b0d0c]/95 shadow-cinema backdrop-blur-xl"
+                  class="glass-menu hidden absolute left-0 right-0 top-[calc(100%+10px)] z-50 overflow-hidden rounded-3xl"
                   aria-live="polite"
                 ></div>
               </div>
@@ -200,8 +200,9 @@
               id="dashboard-tabs"
               role="tablist"
               aria-label="Seções do diário"
-              class="mt-4 hidden gap-1 border-t border-panel/15 pt-3.5 lg:mt-5 lg:flex lg:items-center lg:gap-1.5 lg:overflow-x-auto lg:pt-4"
+              class="liquid glass-tabs relative mt-5 hidden w-fit lg:flex lg:items-center"
             >
+              <span class="glass-drop" aria-hidden="true"></span>
               <button
                 type="button"
                 id="tab-timeline"
@@ -275,9 +276,10 @@
               id="shelf-subnav"
               role="tablist"
               aria-label="Seções da estante"
-              class="sticky z-20 -mx-5 mb-6 flex gap-4 border-b border-zinc-800 bg-[#09090b]/95 px-5 pb-2 pt-4 backdrop-blur lg:-mx-10 lg:px-10"
-              style="top: var(--dashboard-header-h, 0px)"
+              class="liquid glass-tabs sticky z-20 mb-6 mt-4 flex w-fit"
+              style="top: calc(var(--dashboard-header-h, 0px) + 12px)"
             >
+              <span class="glass-drop" aria-hidden="true"></span>
               <button
                 type="button"
                 id="shelf-tab-watched"
@@ -285,7 +287,7 @@
                 role="tab"
                 aria-selected="true"
                 aria-controls="shelf-panel-watched"
-                class="-mb-2 shrink-0 border-b-2 border-zinc-100 pb-2 text-sm font-bold text-zinc-100 transition"
+                class="is-active rounded-full px-3 text-[13px] font-semibold text-zinc-300 transition sm:px-4"
               >
                 Assistidos
                 <span data-tab-count="watched" class="ml-1 text-[10px] font-medium text-zinc-400">0</span>
@@ -299,7 +301,7 @@
                 aria-selected="false"
                 aria-controls="shelf-panel-watchlist"
                 tabindex="-1"
-                class="-mb-2 shrink-0 border-b-2 border-transparent pb-2 text-sm text-zinc-500 transition hover:text-zinc-300"
+                class="rounded-full px-3 text-[13px] font-semibold text-zinc-300 transition hover:text-white sm:px-4"
               >
                 Indicações
                 <span data-tab-count="watchlist" class="ml-1 text-[10px] font-medium text-zinc-400">0</span>
@@ -313,7 +315,7 @@
                 aria-selected="false"
                 aria-controls="shelf-panel-upcoming"
                 tabindex="-1"
-                class="-mb-2 shrink-0 border-b-2 border-transparent pb-2 text-sm text-zinc-500 transition hover:text-zinc-300"
+                class="rounded-full px-3 text-[13px] font-semibold text-zinc-300 transition hover:text-white sm:px-4"
               >
                 Em Breve
               </button>
@@ -694,6 +696,23 @@
                 ></div>
               </div>
 
+                  <div class="my-6 h-px bg-white/10"></div>
+
+                  <fieldset>
+                    <legend class="micro-label">cor do fundo</legend>
+                    <p class="mb-3 mt-1.5 text-xs">
+                      Vale para o seu perfil e para o seu app. Sua dupla vê essa cor quando abre o seu perfil.
+                    </p>
+                    <div id="profile-colors" class="color-options"></div>
+                    <button
+                      type="button"
+                      id="profile-color-auto"
+                      class="mt-4 rounded-full border border-white/25 px-4 py-2.5 text-xs font-semibold text-zinc-200 transition hover:border-white/50"
+                    >
+                      Usar cor automática
+                    </button>
+                  </fieldset>
+
                   <button
                     type="button"
                     data-logout
@@ -792,10 +811,10 @@
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div data-close-modal class="absolute inset-0 bg-base/85 backdrop-blur-md"></div>
+      <div data-close-modal class="glass-veil absolute inset-0"></div>
       <div class="relative flex min-h-full items-center justify-center p-3 sm:p-6">
         <div
-          class="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-[26px] border border-panel/40 bg-[#0b0d0c] shadow-cinema animate-scale-in sm:rounded-[30px]"
+          class="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-[26px] glass-sheet animate-scale-in sm:rounded-[30px]"
         >
           <div id="modal-content"></div>
         </div>
@@ -809,16 +828,16 @@
       aria-modal="true"
       aria-labelledby="roulette-title"
     >
-      <div data-close-roulette class="absolute inset-0 bg-base/90 backdrop-blur-md"></div>
+      <div data-close-roulette class="glass-veil absolute inset-0"></div>
       <div class="relative flex min-h-full items-center justify-center p-4">
         <div
-          class="relative w-full max-w-lg overflow-hidden rounded-[28px] border border-panel/40 bg-[#0b0d0c] p-5 shadow-cinema animate-scale-in sm:p-8"
+          class="relative w-full max-w-lg overflow-hidden rounded-[28px] glass-sheet p-5 animate-scale-in sm:p-8"
         >
           <button
             type="button"
             data-close-roulette
             aria-label="Fechar sorteio"
-            class="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-light/15 bg-base/60 text-zinc-100/80 backdrop-blur transition hover:border-accent/40 hover:text-zinc-100"
+            class="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center liquid liquid-sm rounded-full"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
@@ -880,10 +899,10 @@
       aria-modal="true"
       aria-labelledby="list-modal-title"
     >
-      <div data-close-list-modal class="absolute inset-0 bg-base/90 backdrop-blur-md"></div>
+      <div data-close-list-modal class="glass-veil absolute inset-0"></div>
       <div class="relative flex min-h-full items-center justify-center p-3 sm:p-6">
         <div
-          class="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-[26px] border border-panel/40 bg-[#0b0d0c] shadow-cinema animate-scale-in sm:rounded-[30px]"
+          class="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-[26px] glass-sheet animate-scale-in sm:rounded-[30px]"
         >
           <div id="list-modal-content"></div>
         </div>
@@ -897,10 +916,10 @@
       aria-modal="true"
       aria-labelledby="discover-title"
     >
-      <div data-close-discover class="absolute inset-0 bg-base/90 backdrop-blur-md"></div>
+      <div data-close-discover class="glass-veil absolute inset-0"></div>
       <div class="relative flex min-h-full items-center justify-center p-3 sm:p-6">
         <div
-          class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[26px] border border-zinc-800 bg-zinc-950 shadow-cinema animate-scale-in sm:rounded-[30px]"
+          class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[26px] glass-sheet animate-scale-in sm:rounded-[30px]"
         >
           <header class="flex items-start justify-between gap-4 border-b border-zinc-800 p-5 sm:px-7">
             <div class="min-w-0">
@@ -917,7 +936,7 @@
               type="button"
               data-close-discover-button
               aria-label="Fechar descoberta"
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-100"
+              class="flex h-9 w-9 shrink-0 items-center justify-center liquid liquid-sm rounded-full"
             >
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18"></path>
@@ -1029,10 +1048,10 @@
       aria-modal="true"
       aria-labelledby="quick-actions-title"
     >
-      <div data-close-quick class="absolute inset-0 bg-base/85 backdrop-blur-md"></div>
+      <div data-close-quick class="glass-veil absolute inset-0"></div>
       <div class="relative flex min-h-full items-end justify-center p-4 pb-28 sm:items-center sm:p-6">
         <div
-          class="w-full max-w-sm rounded-[26px] border border-panel/40 bg-[#0b0d0c] p-5 shadow-cinema animate-scale-in sm:rounded-[30px]"
+          class="w-full max-w-sm rounded-[26px] glass-sheet p-5 animate-scale-in sm:rounded-[30px]"
         >
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
@@ -1048,7 +1067,7 @@
               type="button"
               data-close-quick-button
               aria-label="Fechar ações"
-              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-panel/35 text-zinc-400 transition hover:border-panel/60 hover:text-zinc-100"
+              class="liquid liquid-sm flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
             >
               <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />
@@ -1114,6 +1133,6 @@
     </div>
 
     <script src="/assets/js/config.js"></script>
-    <script type="module" src="/assets/js/dashboard.js?v=20261230a"></script>
+    <script type="module" src="/assets/js/dashboard.js?v=20261230b"></script>
   </body>
 </html>

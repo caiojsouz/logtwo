@@ -42,6 +42,7 @@ export async function initDatabase() {
   await ensureColumn('users', 'profile_song_artist_name', 'profile_song_artist_name TEXT');
   await ensureColumn('users', 'profile_song_start_time', 'profile_song_start_time REAL NOT NULL DEFAULT 0');
   await ensureColumn('users', 'profile_song_end_time', 'profile_song_end_time REAL NOT NULL DEFAULT 30');
+  await ensureColumn('users', 'profile_color', 'profile_color TEXT');
   await ensureColumn('movies', 'release_date', 'release_date TEXT');
   await ensureColumn('movies', 'media_type', "media_type TEXT NOT NULL DEFAULT 'movie'");
   await ensureColumn('movies', 'song_title', 'song_title TEXT');

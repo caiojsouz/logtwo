@@ -1,5 +1,6 @@
 import { api, logout } from './api.js';
-import { setupLiquidGlass } from './liquid-glass.js';
+import { moveGlassDrops, setupGlassDrops, setupLiquidGlass } from './liquid-glass.js';
+import { applyTheme, DEFAULT_COLOR, rememberTheme } from './theme.js';
 import {
   daysUntil,
   debounce,
@@ -96,6 +97,16 @@ const state = {
 
 const MAX_FAVORITES = 4;
 const PROFILE_GRID_LIMIT = 8;
+const PROFILE_COLORS = [
+  ['#12356f', 'Azul-marinho'],
+  ['#5b21b6', 'Roxo'],
+  ['#9d174d', 'Vinho'],
+  ['#991b1b', 'Vermelho'],
+  ['#92400e', 'Âmbar'],
+  ['#166534', 'Verde'],
+  ['#115e59', 'Petróleo'],
+  ['#3f3f46', 'Grafite'],
+];
 const SPIN_CLASS = 'animate-[spin_4s_linear_infinite]';
 const ROULETTE_TICK_MS = 100;
 const ROULETTE_DURATION_MS = 3000;
@@ -224,7 +235,9 @@ const els = {
   profileLists: document.querySelector('#profile-lists'),
   profileListsMain: document.querySelector('#profile-lists-main'),
   profileListsPartner: document.querySelector('#profile-lists-partner'),
-  profileAmbient: document.querySelector('#profile-ambient'),
+  ambient: document.querySelector('#ambient'),
+  profileColors: document.querySelector('#profile-colors'),
+  profileColorAuto: document.querySelector('#profile-color-auto'),
   profileEditToggle: document.querySelector('#profile-edit-toggle'),
   profileLastWatched: document.querySelector('#profile-last-watched'),
   profileSongsSection: document.querySelector('#profile-songs-section'),
@@ -323,7 +336,7 @@ function cardDeleteButton(attribute, movie, suffix) {
       ${attribute}="${movie.tmdbId}"
       aria-label="Remover ${escapeHtml(movie.title)} ${suffix}"
       title="Remover ${suffix}"
-      class="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-light/15 bg-base/75 text-zinc-300/80 opacity-70 backdrop-blur transition hover:border-danger/40 hover:text-danger focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+      class="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full liquid liquid-sm transition hover:text-danger focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
     >
       ${TRASH_ICON}
     </button>`;
@@ -451,7 +464,7 @@ function heroCarouselMarkup(movie) {
         ${slides.join('')}
       </div>
 
-      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent"></div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[var(--theme-base)] to-transparent"></div>
 
       ${
         hasVideo
@@ -461,13 +474,13 @@ function heroCarouselMarkup(movie) {
                  data-hero-mute
                  aria-pressed="true"
                  aria-label="Ativar som"
-                 class="rounded-full border border-zinc-700/50 bg-zinc-900/60 p-2 text-zinc-100 backdrop-blur-md transition hover:border-accent/50 hover:text-accent"
+                 class="liquid liquid-sm rounded-full p-2 transition"
                >${volumeXIcon()}</button>
                <button
                  type="button"
                  data-hero-fullscreen
                  aria-label="Expandir vídeo"
-                 class="rounded-full border border-zinc-700/50 bg-zinc-900/60 p-2 text-zinc-100 backdrop-blur-md transition hover:border-accent/50 hover:text-accent"
+                 class="liquid liquid-sm rounded-full p-2 transition"
                >${maximizeIcon()}</button>
              </div>`
           : ''
@@ -491,13 +504,13 @@ function heroCarouselMarkup(movie) {
                type="button"
                data-hero-prev
                aria-label="Slide anterior"
-               class="invisible absolute left-3 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-zinc-700/50 bg-zinc-900/60 p-2 text-zinc-100 backdrop-blur-md transition hover:border-accent/50 hover:text-accent sm:flex"
+               class="invisible absolute left-3 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-center liquid liquid-sm rounded-full p-2 transition sm:flex"
              >${chevronIcon('left')}</button>
              <button
                type="button"
                data-hero-next
                aria-label="Próximo slide"
-               class="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-zinc-700/50 bg-zinc-900/60 p-2 text-zinc-100 backdrop-blur-md transition hover:border-accent/50 hover:text-accent sm:flex"
+               class="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-center liquid liquid-sm rounded-full p-2 transition sm:flex"
              >${chevronIcon('right')}</button>`
           : ''
       }
@@ -531,7 +544,7 @@ function songPlayButton(movie, className = '') {
       aria-pressed="false"
       aria-label="Tocar trilha sonora"
       title="Tocar trilha sonora"
-      class="song-play-btn flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-light/20 bg-base/80 text-zinc-100 backdrop-blur transition hover:border-accent/50 hover:text-accent ${className}"
+      class="song-play-btn flex h-7 w-7 shrink-0 items-center justify-center rounded-full liquid liquid-sm transition ${className}"
     >
       ${playIcons('h-3 w-3')}
     </button>`;
@@ -921,7 +934,7 @@ function renderMovieCard(movie, index) {
           <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-base/75 via-transparent to-transparent"></div>
           ${passportStampMarkup(movie)}
           <div class="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-center p-3 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <span class="rounded-full border border-light/20 bg-base/70 px-3 py-1 text-[8px] uppercase tracking-[0.2em] text-zinc-100 backdrop-blur">
+            <span class="liquid liquid-sm rounded-full px-3 py-1 text-[8px] uppercase tracking-[0.2em]">
               ver notas
             </span>
           </div>
@@ -981,11 +994,11 @@ function renderWatchlistCard(movie, index) {
         <div class="relative aspect-[2/3] overflow-hidden rounded-xl border border-panel/25 bg-panel/10 sm:rounded-2xl">
           ${posterMarkup(movie)}
           <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-base/75 via-transparent to-transparent"></div>
-          <span class="absolute left-2 top-2 rounded-full border border-accent/25 bg-base/70 px-1.5 py-0.5 text-[7px] uppercase tracking-[0.14em] text-accent backdrop-blur sm:left-2.5 sm:top-2.5 sm:px-2 sm:text-[8px]">
+          <span class="absolute left-2 top-2 liquid liquid-sm rounded-full px-1.5 py-0.5 text-[7px] uppercase tracking-[0.14em] sm:left-2.5 sm:top-2.5 sm:px-2 sm:text-[8px]">
             na fila
           </span>
           <div class="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-center p-3 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <span class="rounded-full border border-light/20 bg-base/70 px-3 py-1 text-[8px] uppercase tracking-[0.2em] text-zinc-100 backdrop-blur">
+            <span class="liquid liquid-sm rounded-full px-3 py-1 text-[8px] uppercase tracking-[0.2em]">
               abrir ficha
             </span>
           </div>
@@ -1066,7 +1079,7 @@ function renderUpcomingCard(movie, index) {
           <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-base/75 via-transparent to-transparent"></div>
           ${
             date
-              ? `<span class="absolute left-2 top-2 rounded-full border border-accent/25 bg-base/70 px-1.5 py-0.5 text-[7px] uppercase tracking-[0.1em] text-accent backdrop-blur sm:left-2.5 sm:top-2.5 sm:px-2 sm:text-[8px]">${escapeHtml(date)}</span>`
+              ? `<span class="absolute left-2 top-2 liquid liquid-sm rounded-full px-1.5 py-0.5 text-[7px] uppercase tracking-[0.1em] sm:left-2.5 sm:top-2.5 sm:px-2 sm:text-[8px]">${escapeHtml(date)}</span>`
               : ''
           }
         </div>
@@ -1220,6 +1233,7 @@ function renderHomeHeader() {
 }
 
 function renderPinnedBanner() {
+  renderAmbient();
   if (!els.homePinned) return;
 
   const movie = state.pinnedMovie;
@@ -1817,6 +1831,82 @@ async function openProfileFor(userId) {
   }
 }
 
+/**
+ * Fundo do app: no perfil vale a cor da pessoa aberta; nas outras abas, a sua.
+ * Sem cor escolhida, um pôster bem desfocado tinge o azul padrão.
+ */
+function renderAmbient() {
+  const onProfile = state.activeTab === 'profile';
+  const person = (onProfile && profileDisplayUser()) || state.me;
+  if (!person) return;
+
+  applyTheme(person.profileColor);
+
+  const favorites = viewingSelfProfile() ? state.favorites : state.profileFavorites;
+  const movie = onProfile
+    ? favorites?.[0]
+    : state.pinnedMovie || watchedBy(person.id)[0]?.movie;
+  const poster = person.profileColor ? '' : movie?.posterUrl || '';
+
+  if (els.ambient.dataset.poster === poster) return;
+  els.ambient.dataset.poster = poster;
+  els.ambient.innerHTML = poster ? `<img src="${escapeHtml(poster)}" alt="" decoding="async" />` : '';
+}
+
+function renderProfileColors() {
+  const current = state.me.profileColor || null;
+  const custom = current && !PROFILE_COLORS.some(([color]) => color === current);
+
+  // Reconstruir fecharia o seletor do sistema enquanto a pessoa ainda escolhe.
+  if (!els.profileColors.childElementCount) {
+    els.profileColors.innerHTML = `${PROFILE_COLORS.map(
+      ([color, name]) =>
+        `<button type="button" data-color="${color}" aria-label="${name}" title="${name}" class="color-swatch" style="--swatch:${color}"></button>`,
+    ).join('')}
+      <label class="color-swatch color-custom" title="Escolher outra cor">
+        <span class="sr-only">Escolher outra cor</span>
+        <input type="color" data-color-custom value="${current || DEFAULT_COLOR}" />
+      </label>`;
+  }
+
+  for (const swatch of els.profileColors.querySelectorAll('[data-color]')) {
+    const selected = swatch.dataset.color === current;
+    swatch.classList.toggle('is-selected', selected);
+    swatch.setAttribute('aria-pressed', String(selected));
+  }
+
+  els.profileColors.querySelector('.color-custom').classList.toggle('is-selected', Boolean(custom));
+  els.profileColorAuto.classList.toggle('hidden', !current);
+}
+
+let colorSaves = 0;
+
+async function saveProfileColor(color) {
+  const previous = state.me.profileColor || null;
+  if (color === previous) {
+    renderAmbient();
+    return;
+  }
+
+  colorSaves += 1;
+  const save = colorSaves;
+  state.me.profileColor = color;
+  renderProfileColors();
+  renderAmbient();
+
+  try {
+    await api('/api/profile', { method: 'PUT', body: { profileColor: color } });
+    if (save === colorSaves) rememberTheme(color);
+  } catch (error) {
+    toast(error.message, 'error');
+    // Uma escolha mais nova já está valendo: não desfaz por cima dela.
+    if (save !== colorSaves) return;
+    state.me.profileColor = previous;
+    renderProfileColors();
+    renderAmbient();
+  }
+}
+
 function setProfileEdit(open) {
   state.profileEditOpen = open;
   if (!open) hideSongResults();
@@ -1969,11 +2059,8 @@ function renderProfile() {
     }),
   ).join('');
 
-  // O pôster principal, bem desfocado, tinge o fundo que o vidro refrata.
-  els.profileAmbient.innerHTML = hero?.posterUrl
-    ? `<img src="${escapeHtml(hero.posterUrl)}" alt="" decoding="async" />`
-    : '';
-
+  renderProfileColors();
+  renderAmbient();
   renderProfileShelves(watched);
   renderNotifications();
   renderLists();
@@ -2040,7 +2127,7 @@ function listCardMarkup(list, { editable }) {
                data-delete-list="${list.id}"
                aria-label="Excluir a lista ${escapeHtml(list.title)}"
                title="Excluir lista"
-               class="absolute bottom-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full border border-light/15 bg-base/70 text-zinc-400 backdrop-blur transition hover:border-danger/40 hover:text-danger"
+               class="absolute bottom-2.5 right-2.5 flex h-6 w-6 items-center justify-center liquid liquid-sm rounded-full transition hover:text-danger"
              >
                ${TRASH_ICON}
              </button>`
@@ -2190,7 +2277,7 @@ function renderListModal() {
        </div>`;
 
   els.listModalContent.innerHTML = `
-    <div class="sticky top-0 z-20 flex flex-wrap items-start justify-between gap-4 border-b border-panel/25 bg-[#0b0d0c]/95 p-5 backdrop-blur sm:p-7">
+    <div class="sticky top-0 z-20 flex flex-wrap items-start justify-between gap-4 glass-sticky border-b border-white/10 p-5 sm:p-7">
       <div class="min-w-0 ${state.listEditing && editable ? 'w-full' : ''}">
         <p class="micro-label">${editable ? 'sua lista' : `lista de ${escapeHtml(firstName(ownerName))}`}</p>
         ${
@@ -2294,7 +2381,7 @@ function renderListModal() {
           type="button"
           data-close-list-modal-button
           aria-label="Fechar lista"
-          class="flex h-9 w-9 items-center justify-center rounded-full border border-light/15 bg-base/60 text-zinc-100/80 backdrop-blur transition hover:border-accent/40 hover:text-zinc-100"
+          class="flex h-9 w-9 items-center justify-center liquid liquid-sm rounded-full transition"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18"></path>
@@ -3040,14 +3127,13 @@ function renderShelfTabs() {
   for (const button of document.querySelectorAll('[data-shelf-tab]')) {
     const active = button.dataset.shelfTab === state.shelfTab;
 
-    button.classList.toggle('border-zinc-100', active);
-    button.classList.toggle('text-zinc-100', active);
-    button.classList.toggle('font-bold', active);
-    button.classList.toggle('border-transparent', !active);
-    button.classList.toggle('text-zinc-500', !active);
+    button.classList.toggle('is-active', active);
+    button.classList.toggle('text-zinc-300', !active);
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
   }
+
+  moveGlassDrops();
 
   for (const panel of document.querySelectorAll('[data-shelf-panel]')) {
     const active = panel.dataset.shelfPanel === state.shelfTab;
@@ -3132,6 +3218,9 @@ function setActiveTab(tab, { push = false, animate = true } = {}) {
     (button) => button.dataset.tab === next,
   );
   document.querySelector('#bottom-nav')?.style.setProperty('--nav-index', navIndex);
+
+  moveGlassDrops();
+  renderAmbient();
 
   if (next === 'shelf') {
     renderShelfTabs();
@@ -3254,6 +3343,7 @@ async function loadDashboard() {
 
   if (profileData?.user) {
     state.me = { ...state.me, ...profileData.user };
+    rememberTheme(state.me.profileColor);
     syncMember(state.me);
   }
 
@@ -3659,6 +3749,19 @@ on(els.favoritesGrid, 'click', (event) => {
   if (card) openMovie(Number(card.dataset.movieId), card);
 });
 
+on(els.profileColors, 'click', (event) => {
+  const swatch = event.target.closest('[data-color]');
+  if (swatch) saveProfileColor(swatch.dataset.color);
+});
+// Prévia enquanto escolhe; salva só ao confirmar.
+on(els.profileColors, 'input', (event) => {
+  if (event.target.matches('[data-color-custom]')) applyTheme(event.target.value);
+});
+on(els.profileColors, 'change', (event) => {
+  if (event.target.matches('[data-color-custom]')) saveProfileColor(event.target.value);
+});
+on(els.profileColorAuto, 'click', () => saveProfileColor(null));
+
 on(els.profileEditToggle, 'click', () => setProfileEdit(!state.profileEditOpen));
 
 for (const container of [els.profileLastWatched, els.profileWatched]) {
@@ -3877,7 +3980,7 @@ function modalCloseButton() {
       type="button"
       data-close-modal-button
       aria-label="Fechar filme"
-      class="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-light/15 bg-base/60 text-zinc-100/80 backdrop-blur transition hover:border-accent/40 hover:text-zinc-100"
+      class="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center liquid liquid-sm rounded-full transition"
     >
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <path d="M6 6l12 12M18 6 6 18"></path>
@@ -4011,9 +4114,9 @@ function modalActionsMarkup() {
   const pinDisabled = busy || state.pinBusy;
 
   const base =
-    'inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition disabled:cursor-not-allowed disabled:opacity-40';
-  const neutral = 'border-panel/35 text-zinc-300 hover:border-accent/40 hover:text-zinc-100';
-  const selected = 'border-accent/40 bg-accent/[0.08] text-accent hover:border-accent/60';
+    'liquid liquid-sm inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition disabled:cursor-not-allowed disabled:opacity-40';
+  const neutral = 'hover:border-white/30';
+  const selected = 'is-active border-white/40';
 
   return `
     <button
@@ -6142,6 +6245,7 @@ async function boot() {
 // A navegação é ligada antes de qualquer chamada de API: as abas funcionam
 // mesmo se o carregamento dos dados falhar.
 setupLiquidGlass();
+setupGlassDrops();
 setupDiscoverSentinel();
 setActiveTab('shelf', { animate: false });
 boot();

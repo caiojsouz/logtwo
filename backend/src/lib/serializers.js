@@ -11,6 +11,7 @@ export function serializeUser(user, { includeEmail = true } = {}) {
     profileSongArtistName: user.profile_song_artist_name || null,
     profileSongStartTime: user.profile_song_start_time ?? 0,
     profileSongEndTime: user.profile_song_end_time ?? 30,
+    profileColor: user.profile_color || null,
     createdAt: user.created_at,
   };
 }

@@ -109,3 +109,20 @@ export function setupLiquidGlass() {
     observer.observe(target);
   });
 }
+
+/** Posiciona a gota (.glass-drop) sob a aba ativa de cada cápsula. */
+export function moveGlassDrops() {
+  for (const tabs of document.querySelectorAll('.glass-tabs')) {
+    const active = tabs.querySelector('.is-active');
+    if (!active?.offsetWidth) continue;
+
+    tabs.style.setProperty('--drop-x', `${active.offsetLeft}px`);
+    tabs.style.setProperty('--drop-w', `${active.offsetWidth}px`);
+  }
+}
+
+export function setupGlassDrops() {
+  // Também cobre a cápsula que estava oculta e a troca de fonte depois do carregamento.
+  const observer = new ResizeObserver(moveGlassDrops);
+  for (const tabs of document.querySelectorAll('.glass-tabs')) observer.observe(tabs);
+}
