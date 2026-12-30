@@ -35,6 +35,11 @@ const state = {
   partnerProfiles: {},
   profileLoading: false,
   profileEditOpen: false,
+  favoritesEditing: false,
+  favoriteSwapId: null,
+  favoriteOptions: [],
+  favoriteAbort: null,
+  favoriteTrigger: null,
   listFormOpen: false,
   audio: null,
   audioProfileId: null,
@@ -218,6 +223,12 @@ const els = {
   profileNameInput: document.querySelector('#profile-name-input'),
   favoritesCount: document.querySelector('#favorites-count'),
   favoritesGrid: document.querySelector('#favorites-grid'),
+  favoritesEdit: document.querySelector('#favorites-edit'),
+  favoriteModal: document.querySelector('#favorite-modal'),
+  favoriteModalTitle: document.querySelector('#favorite-modal-title'),
+  favoriteSearch: document.querySelector('#favorite-search'),
+  favoriteStatus: document.querySelector('#favorite-status'),
+  favoriteOptions: document.querySelector('#favorite-options'),
   profileLoading: document.querySelector('#profile-loading'),
   profileBody: document.querySelector('#profile-body'),
   profileRole: document.querySelector('#profile-role'),
@@ -314,6 +325,11 @@ const PENCIL_ICON = `
   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
     <path d="M4 20h4L19 9a2.5 2.5 0 0 0-3.5-3.5L4 16v4z"></path>
     <path d="M13.5 6.5 17.5 10.5"></path>
+  </svg>`;
+
+const SWAP_ICON = `
+  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9h14l-4-4M20 15H6l4 4"></path>
   </svg>`;
 
 const PIN_ICON = `
@@ -1457,19 +1473,22 @@ function renderFavoriteSlot(movie, { editable = true, quote = '' } = {}) {
       </button>`;
   }
 
+  const editing = editable && state.favoritesEditing;
+
   return `
     <div class="profile-tile group">
       <button
         type="button"
-        data-movie-id="${movie.tmdbId}"
+        ${editing ? 'data-swap-favorite' : 'data-movie-id'}="${movie.tmdbId}"
         class="block h-full w-full text-left"
-        aria-label="Abrir ${escapeHtml(movie.title)}"
+        aria-label="${editing ? 'Trocar' : 'Abrir'} ${escapeHtml(movie.title)}"
       >
         ${posterMarkup(movie)}
-        ${quote ? `<span class="profile-quote"><span class="line-clamp-2">“${escapeHtml(quote)}”</span></span>` : ''}
+        ${editing ? `<span class="profile-swap"><span class="liquid liquid-sm">${SWAP_ICON}</span></span>` : ''}
+        ${quote && !editing ? `<span class="profile-quote"><span class="line-clamp-2">“${escapeHtml(quote)}”</span></span>` : ''}
       </button>
       ${
-        editable && state.profileEditOpen
+        editing
           ? `<button
                type="button"
                data-remove-favorite="${movie.tmdbId}"
@@ -2051,6 +2070,9 @@ function renderProfile() {
   els.profileFavoritesTitle.textContent = isSelf
     ? 'meus favoritos'
     : `favoritos de ${firstName(displayName)}`;
+  els.favoritesEdit.classList.toggle('hidden', !isSelf || !safeFavorites.length);
+  els.favoritesEdit.setAttribute('aria-pressed', String(state.favoritesEditing));
+  els.favoritesEdit.textContent = state.favoritesEditing ? 'Pronto' : 'Trocar';
   els.favoritesCount.textContent = `${safeFavorites.length}/${MAX_FAVORITES}`;
   els.favoritesGrid.innerHTML = Array.from({ length: MAX_FAVORITES }, (_, index) =>
     renderFavoriteSlot(safeFavorites[index], {
@@ -3182,6 +3204,11 @@ function setActiveTab(tab, { push = false, animate = true } = {}) {
     hideSongResults();
   }
 
+  if (next !== 'profile' && state.favoritesEditing) {
+    state.favoritesEditing = false;
+    renderProfile();
+  }
+
   state.activeTab = next;
   document.body.classList.toggle('is-profile', next === 'profile');
 
@@ -3740,13 +3767,42 @@ on(els.favoritesGrid, 'click', (event) => {
     return;
   }
 
-  if (event.target.closest('[data-empty-favorite]')) {
-    focusSearch();
+  const empty = event.target.closest('[data-empty-favorite]');
+  const swap = event.target.closest('[data-swap-favorite]');
+
+  if (empty || swap) {
+    openFavoritePicker(swap ? Number(swap.dataset.swapFavorite) : null, empty || swap);
     return;
   }
 
   const card = event.target.closest('[data-movie-id]');
   if (card) openMovie(Number(card.dataset.movieId), card);
+});
+
+on(els.favoritesEdit, 'click', () => {
+  state.favoritesEditing = !state.favoritesEditing;
+  renderProfile();
+});
+
+on(els.favoriteModal, 'click', (event) => {
+  if (event.target.closest('[data-close-favorite-modal]')) {
+    closeFavoritePicker();
+    return;
+  }
+
+  const option = event.target.closest('[data-pick-favorite]');
+  if (option) pickFavorite(Number(option.dataset.pickFavorite));
+});
+
+on(els.favoriteSearch, 'input', () => {
+  const query = els.favoriteSearch.value.trim();
+  state.favoriteAbort?.abort();
+
+  if (query.length < 2) showWatchedFavoriteOptions();
+  else {
+    els.favoriteStatus.textContent = 'Buscando…';
+    scheduleFavoriteSearch(query);
+  }
 });
 
 on(els.profileColors, 'click', (event) => {
@@ -5064,6 +5120,109 @@ async function removeRecommendationFromShelf(movieId) {
   }
 }
 
+function renderFavoriteOptions(movies, status) {
+  state.favoriteOptions = movies.filter((movie) => !isFavorite(movie.tmdbId));
+  els.favoriteStatus.textContent = status;
+  els.favoriteOptions.innerHTML = state.favoriteOptions
+    .map(
+      (movie) => `
+        <button type="button" data-pick-favorite="${movie.tmdbId}" class="group block min-w-0 text-left">
+          <span class="profile-tile">${posterMarkup(movie, { small: true })}</span>
+          <span class="mt-1.5 block truncate text-xs text-zinc-200">${escapeHtml(movie.title)}</span>
+        </button>`,
+    )
+    .join('');
+  els.favoriteOptions.scrollTop = 0;
+}
+
+function showWatchedFavoriteOptions() {
+  const movies = watchedBy(state.me.id)
+    .map(({ movie }) => movie)
+    .filter((movie) => !isFavorite(movie.tmdbId));
+  renderFavoriteOptions(
+    movies,
+    movies.length ? 'Filmes que você já avaliou' : 'Busque um filme pelo nome para adicionar.',
+  );
+}
+
+function openFavoritePicker(swapId, trigger) {
+  const current = state.favorites.find((movie) => movie.tmdbId === swapId);
+
+  state.favoriteSwapId = current ? swapId : null;
+  state.favoriteTrigger = trigger;
+  els.favoriteModalTitle.textContent = current ? `Trocar “${current.title}” por…` : 'Adicionar favorito';
+  els.favoriteSearch.value = '';
+  showWatchedFavoriteOptions();
+  els.favoriteModal.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  els.favoriteSearch.focus();
+}
+
+function closeFavoritePicker() {
+  state.favoriteAbort?.abort();
+  state.favoriteAbort = null;
+  els.favoriteModal.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+
+  // Depois da troca o pôster é outro elemento; o foco volta para o botão da seção.
+  const target = state.favoriteTrigger?.isConnected ? state.favoriteTrigger : els.favoritesEdit;
+  state.favoriteTrigger = null;
+  target.focus({ preventScroll: true });
+}
+
+async function searchFavoriteOptions(query) {
+  if (els.favoriteModal.classList.contains('hidden') || els.favoriteSearch.value.trim() !== query) return;
+
+  const controller = new AbortController();
+  state.favoriteAbort = controller;
+
+  try {
+    const data = await api(`/api/movies/search?q=${encodeURIComponent(query)}`, {
+      signal: controller.signal,
+    });
+    if (controller.signal.aborted) return;
+
+    // Favoritos aceitam só filmes; a busca também traz séries.
+    const movies = (data?.results || []).filter((item) => (item.mediaType || 'movie') === 'movie');
+    renderFavoriteOptions(movies, '');
+    els.favoriteStatus.textContent = state.favoriteOptions.length
+      ? 'Resultados da busca'
+      : 'Nenhum filme novo encontrado com esse nome.';
+  } catch (error) {
+    if (error.name === 'AbortError' || controller.signal.aborted) return;
+    renderFavoriteOptions([], error.message);
+  }
+}
+
+const scheduleFavoriteSearch = debounce((query) => searchFavoriteOptions(query), 400);
+
+async function pickFavorite(movieId) {
+  if (state.actionBusy) return;
+
+  const swapId = state.favoriteSwapId;
+  state.actionBusy = true;
+  els.favoriteStatus.textContent = 'Salvando…';
+
+  try {
+    const data = await api(
+      swapId ? `/api/profile/favorites/${swapId}` : '/api/profile/favorites',
+      { method: swapId ? 'PUT' : 'POST', body: { movieId } },
+    );
+    if (!Array.isArray(data?.favorites)) throw new Error('O servidor não confirmou o favorito.');
+
+    state.favorites = data.favorites;
+    renderProfile();
+    closeFavoritePicker();
+    toast(swapId ? 'Favorito trocado.' : 'Filme adicionado aos favoritos.');
+    refreshTimeline().catch(() => {});
+  } catch (error) {
+    els.favoriteStatus.textContent = error.message;
+    toast(error.message, 'error');
+  } finally {
+    state.actionBusy = false;
+  }
+}
+
 async function removeFavoriteFromShelf(movieId) {
   if (state.actionBusy) return;
 
@@ -6150,6 +6309,11 @@ document.addEventListener('keydown', (event) => {
 
   if (lightboxEl) {
     closeLightbox();
+    return;
+  }
+
+  if (!els.favoriteModal.classList.contains('hidden')) {
+    closeFavoritePicker();
     return;
   }
 

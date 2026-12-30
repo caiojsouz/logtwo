@@ -342,6 +342,47 @@ router.post(
   }),
 );
 
+// Troca um favorito por outro na mesma posição, sem passar por um estado com vaga aberta.
+router.put(
+  '/favorites/:movieId',
+  requireActiveDiary,
+  asyncHandler(async (req, res) => {
+    const currentId = parseMovieId(req.params.movieId);
+    const movieId = parseMovieId(req.body?.movieId);
+    const movie = await ensureMovie(movieId);
+    let result;
+
+    try {
+      result = await run(
+        'UPDATE favorite_movies SET movie_id = ? WHERE user_id = ? AND movie_id = ?',
+        [movieId, req.user.id, currentId],
+      );
+    } catch (error) {
+      if (/unique|constraint/i.test(String(error?.message || ''))) {
+        throw new AppError(409, 'Esse filme já está nos seus favoritos.');
+      }
+
+      throw error;
+    }
+
+    if (result.rowsAffected === 0) {
+      throw new AppError(404, 'Esse filme não está nos seus favoritos.');
+    }
+
+    if (movieId !== currentId) {
+      await recordActivity({
+        diary: req.diary,
+        userId: req.user.id,
+        actionType: 'favorited',
+        movieTitle: movie.title,
+        movieId,
+      });
+    }
+
+    res.json({ favorites: await listFavorites(req.user.id) });
+  }),
+);
+
 router.delete(
   '/favorites/:movieId',
   asyncHandler(async (req, res) => {
