@@ -1,4 +1,5 @@
 import { api, logout } from './api.js';
+import { setupLiquidGlass } from './liquid-glass.js';
 import {
   daysUntil,
   debounce,
@@ -32,6 +33,8 @@ const state = {
   profileFavorites: [],
   partnerProfiles: {},
   profileLoading: false,
+  profileEditOpen: false,
+  listFormOpen: false,
   audio: null,
   audioProfileId: null,
   songResults: [],
@@ -92,6 +95,7 @@ const state = {
 };
 
 const MAX_FAVORITES = 4;
+const PROFILE_GRID_LIMIT = 8;
 const SPIN_CLASS = 'animate-[spin_4s_linear_infinite]';
 const ROULETTE_TICK_MS = 100;
 const ROULETTE_DURATION_MS = 3000;
@@ -205,7 +209,6 @@ const els = {
   favoritesGrid: document.querySelector('#favorites-grid'),
   profileLoading: document.querySelector('#profile-loading'),
   profileBody: document.querySelector('#profile-body'),
-  profileEyebrow: document.querySelector('#profile-eyebrow'),
   profileRole: document.querySelector('#profile-role'),
   profileViewSelf: document.querySelector('#profile-view-self'),
   profileEdit: document.querySelector('#profile-edit'),
@@ -218,11 +221,19 @@ const els = {
   songSearchSubmit: document.querySelector('#song-search-submit'),
   songSearchResults: document.querySelector('#search-results'),
   profileFavoritesTitle: document.querySelector('#profile-favorites-title'),
-  profileFavoritesHint: document.querySelector('#profile-favorites-hint'),
   profileLists: document.querySelector('#profile-lists'),
-  profileListsTitle: document.querySelector('#profile-lists-title'),
-  profileListsCount: document.querySelector('#profile-lists-count'),
-  profileListsHint: document.querySelector('#profile-lists-hint'),
+  profileListsMain: document.querySelector('#profile-lists-main'),
+  profileListsPartner: document.querySelector('#profile-lists-partner'),
+  profileAmbient: document.querySelector('#profile-ambient'),
+  profileEditToggle: document.querySelector('#profile-edit-toggle'),
+  profileLastWatched: document.querySelector('#profile-last-watched'),
+  profileSongsSection: document.querySelector('#profile-songs-section'),
+  profileSongs: document.querySelector('#profile-songs'),
+  profileSongsCount: document.querySelector('#profile-songs-count'),
+  profileWatchedSection: document.querySelector('#profile-watched-section'),
+  profileWatched: document.querySelector('#profile-watched'),
+  profileWatchedCount: document.querySelector('#profile-watched-count'),
+  profileWatchedMore: document.querySelector('#profile-watched-more'),
   profileListForm: document.querySelector('#profile-list-form'),
   profileListTitle: document.querySelector('#profile-list-title'),
   profileListDescription: document.querySelector('#profile-list-description'),
@@ -786,7 +797,7 @@ function renderSidebar() {
       els.bottomNavAvatar.innerHTML = avatarMarkup(state.me, {
         size: 'h-full w-full',
         textSize: 'text-[9px]',
-        tone: 'bg-accent/20 text-accent',
+        tone: 'bg-white/10 text-white',
         border: '',
       });
     }
@@ -1415,16 +1426,10 @@ function closeQuickActions() {
   if (!otherOpen) document.body.classList.remove('modal-open');
 }
 
-function renderFavoriteSlot(movie, { editable = true } = {}) {
+function renderFavoriteSlot(movie, { editable = true, quote = '' } = {}) {
   if (!movie) {
     if (!editable) {
-      return `
-        <div class="flex aspect-[2/3] w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-panel/25 bg-panel/[0.02] px-1.5 text-center sm:gap-3 sm:rounded-2xl sm:px-3">
-          <span class="flex h-6 w-6 items-center justify-center rounded-full border border-panel/25 text-zinc-400/40 sm:h-9 sm:w-9">
-            ${FILM_ICON}
-          </span>
-          <span class="text-[7px] uppercase tracking-[0.1em] text-zinc-400/40 sm:text-[9px] sm:tracking-[0.16em]">vaga livre</span>
-        </div>`;
+      return `<div class="profile-tile profile-tile-empty">${FILM_ICON}<span class="sr-only">Vaga livre</span></div>`;
     }
 
     return `
@@ -1432,43 +1437,32 @@ function renderFavoriteSlot(movie, { editable = true } = {}) {
         type="button"
         data-empty-favorite
         aria-label="Adicionar um filme favorito"
-        class="group flex aspect-[2/3] w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-panel/30 bg-panel/[0.03] px-1.5 text-center transition hover:border-accent/40 hover:bg-accent/[0.04] sm:gap-3 sm:rounded-2xl sm:px-3"
+        class="profile-tile profile-tile-empty"
       >
-        <span class="flex h-6 w-6 items-center justify-center rounded-full border border-panel/35 text-zinc-400 transition group-hover:border-accent/40 group-hover:text-accent sm:h-9 sm:w-9">
-          ${PLUS_ICON}
-        </span>
-        <span class="text-[7px] uppercase tracking-[0.1em] text-zinc-400/70 sm:text-[9px] sm:tracking-[0.16em]">vaga livre</span>
+        ${PLUS_ICON}
       </button>`;
   }
 
   return `
-    <div class="group relative">
+    <div class="profile-tile group">
       <button
         type="button"
         data-movie-id="${movie.tmdbId}"
-        class="block w-full text-left"
+        class="block h-full w-full text-left"
         aria-label="Abrir ${escapeHtml(movie.title)}"
       >
-        <div class="relative aspect-[2/3] overflow-hidden rounded-xl border border-panel/25 bg-panel/10 sm:rounded-2xl">
-          ${posterMarkup(movie)}
-          <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-base/85 via-transparent to-transparent"></div>
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 p-2 sm:p-3">
-            <p class="line-clamp-2 text-[9px] font-semibold leading-snug text-zinc-100 sm:text-[11px]">
-              ${escapeHtml(movie.title)}
-            </p>
-            ${movie.year ? `<p class="mt-0.5 text-[7px] uppercase tracking-[0.12em] text-zinc-400 sm:mt-1 sm:text-[8px] sm:tracking-[0.14em]">${escapeHtml(movie.year)}</p>` : ''}
-          </div>
-        </div>
+        ${posterMarkup(movie)}
+        ${quote ? `<span class="profile-quote"><span class="line-clamp-2">“${escapeHtml(quote)}”</span></span>` : ''}
       </button>
       ${
-        editable
+        editable && state.profileEditOpen
           ? `<button
                type="button"
                data-remove-favorite="${movie.tmdbId}"
                aria-label="Remover ${escapeHtml(movie.title)} dos favoritos"
-               class="absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-light/15 bg-base/75 text-zinc-300 opacity-100 backdrop-blur transition hover:border-danger/40 hover:text-danger focus-visible:opacity-100 sm:right-2 sm:top-2 sm:h-7 sm:w-7 sm:opacity-0 sm:group-hover:opacity-100"
+               class="liquid liquid-remove"
              >
-               <svg class="h-3 w-3 sm:h-3.5 sm:w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+               <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                  <path d="M6 6l12 12M18 6 6 18"></path>
                </svg>
              </button>`
@@ -1683,7 +1677,7 @@ function updateMusicUI() {
       : hasSong
         ? 'Toque no disco para ouvir.'
         : viewingSelfProfile()
-          ? 'Adicione um link de áudio abaixo para tocar.'
+          ? 'Toque no disco para escolher uma música.'
           : 'Nenhuma música escolhida.';
   }
 }
@@ -1703,12 +1697,12 @@ function toggleProfileSong() {
   if (!profile) return;
 
   if (!profile.profileSongAudioUrl) {
-    toast(
-      viewingSelfProfile()
-        ? 'Escolha uma música para o seu perfil.'
-        : 'Esse perfil ainda não escolheu uma música.',
-      'error',
-    );
+    if (viewingSelfProfile()) {
+      setProfileEdit(true);
+      els.songSearchInput?.focus();
+    } else {
+      toast('Esse perfil ainda não escolheu uma música.', 'error');
+    }
     return;
   }
 
@@ -1823,17 +1817,103 @@ async function openProfileFor(userId) {
   }
 }
 
+function setProfileEdit(open) {
+  state.profileEditOpen = open;
+  if (!open) hideSongResults();
+  renderProfile();
+}
+
+/** Filmes avaliados pela pessoa, do mais recente para o mais antigo. */
+function watchedBy(userId) {
+  return state.movies
+    .map((movie) => ({
+      movie,
+      review: (movie.reviews || []).find((review) => review.userId === userId),
+    }))
+    .filter(({ review }) => review)
+    .sort(
+      (a, b) =>
+        reviewWatchedDate(b.review).localeCompare(reviewWatchedDate(a.review)) ||
+        String(b.review.createdAt).localeCompare(String(a.review.createdAt)),
+    );
+}
+
+function clipText(value, max) {
+  const text = String(value || '').trim();
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
+function songTileMarkup(movie) {
+  const artist = movie.songArtistName || '';
+  const suffix = ` - ${artist}`;
+  const fullTitle = movie.songTitle || movie.title;
+  const title = artist && fullTitle.endsWith(suffix) ? fullTitle.slice(0, -suffix.length) : fullTitle;
+  const cover = movie.songCoverUrl || movie.posterUrl;
+  const id = `song-arc-${movie.tmdbId}`;
+
+  return `
+    <button
+      type="button"
+      data-song-play="${movie.tmdbId}"
+      aria-pressed="false"
+      aria-label="Tocar trilha sonora"
+      title="Tocar trilha sonora"
+      class="profile-song"
+    >
+      ${cover ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async" />` : ''}
+      <svg class="profile-song-text" viewBox="0 0 100 100" aria-hidden="true">
+        <path id="${id}-top" d="M13 50a37 37 0 0 1 74 0" fill="none"></path>
+        <path id="${id}-bottom" d="M6 50a44 44 0 0 0 88 0" fill="none"></path>
+        <text><textPath href="#${id}-top" startOffset="50%">${escapeHtml(clipText(title, 18))}</textPath></text>
+        <text><textPath href="#${id}-bottom" startOffset="50%">${escapeHtml(clipText(artist, 20))}</textPath></text>
+      </svg>
+      <span class="profile-song-play">${playIcons('h-4 w-4')}</span>
+      <span class="sr-only">${escapeHtml(fullTitle)}, de ${escapeHtml(movie.title)}</span>
+    </button>`;
+}
+
+function renderProfileShelves(watched) {
+  const songs = watched.filter(({ movie }) => movie.songAudioUrl);
+
+  els.profileSongsSection.classList.toggle('hidden', songs.length === 0);
+  els.profileSongsCount.textContent = songs.length;
+  els.profileSongs.innerHTML = songs
+    .slice(0, PROFILE_GRID_LIMIT)
+    .map(({ movie }) => songTileMarkup(movie))
+    .join('');
+  updateTrackButtons();
+
+  els.profileWatchedSection.classList.toggle('hidden', watched.length === 0);
+  els.profileWatchedCount.textContent = watched.length;
+  els.profileWatched.innerHTML = watched
+    .slice(0, PROFILE_GRID_LIMIT)
+    .map(
+      ({ movie }) => `
+        <button
+          type="button"
+          data-movie-id="${movie.tmdbId}"
+          aria-label="Abrir ${escapeHtml(movie.title)}"
+          class="profile-tile group"
+        >
+          ${posterMarkup(movie)}
+        </button>`,
+    )
+    .join('');
+
+  const last = watched[0]?.movie;
+  els.profileLastWatched.innerHTML = last
+    ? `<button type="button" data-movie-id="${last.tmdbId}" class="liquid liquid-pill max-w-full text-[13px]">
+         <span class="shrink-0 [&_svg]:h-4 [&_svg]:w-4">${FILM_ICON}</span>
+         <span class="truncate"><strong class="font-bold">último filme:</strong> ${escapeHtml(last.title)}</span>
+       </button>`
+    : '';
+}
+
 function renderProfile() {
   if (!state.me) return;
 
-  if (els.profileLoading) {
-    els.profileLoading.classList.toggle('hidden', !state.profileLoading);
-  }
-
-  if (els.profileBody) {
-    els.profileBody.classList.toggle('hidden', state.profileLoading);
-    els.profileBody.classList.toggle('grid', !state.profileLoading);
-  }
+  els.profileLoading.classList.toggle('hidden', !state.profileLoading);
+  els.profileBody.classList.toggle('hidden', state.profileLoading);
 
   if (state.profileLoading) return;
 
@@ -1841,62 +1921,60 @@ function renderProfile() {
   const person = profileDisplayUser() || state.me;
   const favorites = isSelf ? state.favorites : state.profileFavorites;
   const displayName = person.name || 'Perfil';
-  const first = firstName(displayName);
+  const other = state.members.find((member) => member.id !== person.id);
+  const editing = isSelf && state.profileEditOpen;
 
   els.profileAvatar.innerHTML = avatarMarkup(person, {
-    size: 'h-20 w-20 sm:h-28 sm:w-28',
-    textSize: 'text-2xl sm:text-3xl',
+    size: 'h-[88px] w-[88px]',
+    textSize: 'text-2xl',
     tone: 'bg-accent/15 text-accent',
-    border: 'border border-panel/40',
+    border: 'border border-white/15',
   });
   els.profileName.textContent = displayName;
-  els.profileEmail.textContent = isSelf ? person.email || '' : 'perfil da dupla';
-  els.profileEmail.classList.toggle('hidden', !isSelf);
-  els.profileRole.textContent = isSelf ? 'uma das duas poltronas' : 'a outra poltrona';
-  els.profileEyebrow.textContent = isSelf ? 'seu perfil' : `perfil de ${first}`;
+  els.profileEmail.textContent = isSelf ? person.email || '' : '';
+  els.profileRole.innerHTML = other
+    ? `em dupla com <button type="button" data-profile-user="${other.id}" class="font-semibold text-zinc-100 underline-offset-4 hover:underline">${escapeHtml(firstName(other.name))}</button>`
+    : '';
 
-  if (els.profileViewSelf) {
-    els.profileViewSelf.classList.toggle('hidden', isSelf);
-    els.profileViewSelf.classList.toggle('inline-flex', !isSelf);
-  }
+  els.profileViewSelf.classList.toggle('hidden', isSelf);
+  els.profileEditToggle.classList.toggle('hidden', !isSelf);
+  els.profileEditToggle.classList.toggle('is-active', editing);
+  els.profileEditToggle.setAttribute('aria-expanded', String(editing));
+  els.profileEdit.classList.toggle('hidden', !editing);
 
-  if (els.profileEdit) {
-    els.profileEdit.classList.toggle('hidden', !isSelf);
-  }
-
-  if (isSelf) {
-    if (document.activeElement !== els.profileNameInput) {
-      els.profileNameInput.value = state.me.name;
-    }
+  if (isSelf && document.activeElement !== els.profileNameInput) {
+    els.profileNameInput.value = state.me.name;
   }
 
   const hasAvatar = Boolean(state.me.avatarUrl);
   els.profileAvatarRemove.classList.toggle('hidden', !isSelf || !hasAvatar);
   els.profileAvatarRemove.classList.toggle('inline-flex', isSelf && hasAvatar);
 
-  if (els.profileMusicCover) {
-    els.profileMusicCover.innerHTML = musicCoverMarkup(person);
-  }
+  els.profileMusicCover.innerHTML = musicCoverMarkup(person);
   updateMusicUI();
 
-  if (els.profileFavoritesTitle) {
-    els.profileFavoritesTitle.innerHTML = isSelf
-      ? 'Quatro filmes para levar<span class="text-accent">.</span>'
-      : `Favoritos de ${escapeHtml(first)}<span class="text-accent">.</span>`;
-  }
-
-  if (els.profileFavoritesHint) {
-    els.profileFavoritesHint.textContent = isSelf
-      ? 'Escolha até quatro títulos que definem o seu lado da estante. Você pode trocar quando quiser.'
-      : `Os títulos que ${first} escolheu para a estante.`;
-  }
-
+  const watched = watchedBy(person.id);
   const safeFavorites = Array.isArray(favorites) ? favorites : [];
+  const hero = safeFavorites[0];
+  const heroReview = watched.find(({ movie }) => movie.tmdbId === hero?.tmdbId)?.review;
+
+  els.profileFavoritesTitle.textContent = isSelf
+    ? 'meus favoritos'
+    : `favoritos de ${firstName(displayName)}`;
   els.favoritesCount.textContent = `${safeFavorites.length}/${MAX_FAVORITES}`;
   els.favoritesGrid.innerHTML = Array.from({ length: MAX_FAVORITES }, (_, index) =>
-    renderFavoriteSlot(safeFavorites[index], { editable: isSelf }),
+    renderFavoriteSlot(safeFavorites[index], {
+      editable: isSelf,
+      quote: index === 0 ? heroReview?.comment : '',
+    }),
   ).join('');
 
+  // O pôster principal, bem desfocado, tinge o fundo que o vidro refrata.
+  els.profileAmbient.innerHTML = hero?.posterUrl
+    ? `<img src="${escapeHtml(hero.posterUrl)}" alt="" decoding="async" />`
+    : '';
+
+  renderProfileShelves(watched);
   renderNotifications();
   renderLists();
 }
@@ -1938,7 +2016,7 @@ function listCardMarkup(list, { editable }) {
   const items = Array.isArray(list.items) ? list.items : [];
 
   return `
-    <article class="relative min-w-0 rounded-2xl border border-panel/25 bg-base/30 p-3 transition hover:border-accent/40">
+    <article class="relative min-w-0 rounded-2xl border border-white/10 bg-white/[0.05] p-3 transition hover:border-white/25">
       <button
         type="button"
         data-open-list="${list.id}"
@@ -1975,21 +2053,30 @@ function listGroupMarkup(title, lists, editable) {
   const cards = lists.map((list) => listCardMarkup(list, { editable })).join('');
 
   return `
-    <div>
-      <div class="flex items-center justify-between gap-3">
-        <p class="micro-label">${escapeHtml(title)}</p>
-        <span class="text-[9px] uppercase tracking-[0.14em] text-zinc-400">
-          ${lists.length} ${lists.length === 1 ? 'lista' : 'listas'}
-        </span>
-      </div>
+    <section class="profile-section">
+      <h3 class="profile-label">
+        <span class="truncate">${escapeHtml(title)}</span>
+        <span class="profile-count">${lists.length}</span>
+        ${
+          editable
+            ? `<button
+                 type="button"
+                 data-toggle-list-form
+                 aria-expanded="${state.listFormOpen}"
+                 aria-controls="profile-list-form"
+                 aria-label="Nova lista"
+                 title="Nova lista"
+                 class="liquid liquid-icon ml-auto ${state.listFormOpen ? 'is-active' : ''}"
+               >${PLUS_ICON}</button>`
+            : ''
+        }
+      </h3>
       ${
         lists.length
-          ? `<div class="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-4">${cards}</div>`
-          : `<p class="mt-3 rounded-xl border border-dashed border-panel/30 bg-base/20 px-4 py-6 text-center text-[9px] uppercase tracking-[0.16em] text-zinc-400/70">
-               Nenhuma lista ainda.
-             </p>`
+          ? `<div class="grid grid-cols-2 gap-3">${cards}</div>`
+          : '<p class="rounded-2xl border border-dashed border-white/15 px-4 py-6 text-center text-xs text-zinc-300/70">Nenhuma lista ainda.</p>'
       }
-    </div>`;
+    </section>`;
 }
 
 function renderLists() {
@@ -1997,37 +2084,23 @@ function renderLists() {
 
   const isSelf = viewingSelfProfile();
   const person = profileDisplayUser() || state.me;
-  const first = firstName(person.name || 'perfil');
   const partnerName =
     state.partner?.name || state.members.find((member) => member.id !== state.me.id)?.name || 'sua dupla';
+  const showForm = isSelf && state.listFormOpen;
 
-  els.profileListsTitle.innerHTML = isSelf
-    ? 'Suas listas<span class="text-accent">.</span>'
-    : `Listas de ${escapeHtml(first)}<span class="text-accent">.</span>`;
-  els.profileListsHint.textContent = isSelf
-    ? 'Cada lista é pessoal: só o dono adiciona e remove títulos. As listas da dupla ficam em modo leitura para você.'
-    : `As listas que ${first} criou. Você pode espiar, mas só ${first} edita.`;
+  els.profileListForm.classList.toggle('hidden', !showForm);
+  els.profileListForm.classList.toggle('flex', showForm);
 
-  const visibleCount = isSelf ? state.lists.length : listsForUser(person.id).length;
-  els.profileListsCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'lista' : 'listas'}`;
-
-  if (els.profileListForm) {
-    els.profileListForm.classList.toggle('hidden', !isSelf);
-    els.profileListForm.classList.toggle('flex', isSelf);
-  }
-
-  const groups = isSelf
-    ? [
-        listGroupMarkup(`suas listas · ${firstName(state.me.name)}`, ownLists(), true),
-        listGroupMarkup(
-          `listas de ${firstName(partnerName)}`,
-          state.lists.filter((list) => list.userId !== state.me.id),
-          false,
-        ),
-      ]
-    : [listGroupMarkup(`listas de ${first}`, listsForUser(person.id), false)];
-
-  els.profileLists.innerHTML = groups.join('');
+  els.profileListsMain.innerHTML = isSelf
+    ? listGroupMarkup('minhas listas', ownLists(), true)
+    : listGroupMarkup(`listas de ${firstName(person.name)}`, listsForUser(person.id), false);
+  els.profileListsPartner.innerHTML = isSelf
+    ? listGroupMarkup(
+        `listas de ${firstName(partnerName)}`,
+        state.lists.filter((list) => list.userId !== state.me.id),
+        false,
+      )
+    : '';
 }
 
 function closeListModal() {
@@ -2271,6 +2344,7 @@ async function createList(event) {
 
     els.profileListTitle.value = '';
     if (els.profileListDescription) els.profileListDescription.value = '';
+    state.listFormOpen = false;
     renderLists();
     toast('Lista criada. Abra um filme e use “Salvar em Lista...” para começar.');
   } catch (error) {
@@ -3023,6 +3097,7 @@ function setActiveTab(tab, { push = false, animate = true } = {}) {
   }
 
   state.activeTab = next;
+  document.body.classList.toggle('is-profile', next === 'profile');
 
   for (const button of document.querySelectorAll('[data-tab]')) {
     const active = button.dataset.tab === next;
@@ -3053,7 +3128,16 @@ function setActiveTab(tab, { push = false, animate = true } = {}) {
     }
   }
 
-  if (next === 'shelf') renderShelfTabs();
+  const navIndex = [...document.querySelectorAll('#bottom-nav [data-tab]')].findIndex(
+    (button) => button.dataset.tab === next,
+  );
+  document.querySelector('#bottom-nav')?.style.setProperty('--nav-index', navIndex);
+
+  if (next === 'shelf') {
+    renderShelfTabs();
+    // O cabeçalho some no perfil (celular), então a altura precisa ser medida de novo.
+    syncShelfSubnavOffset();
+  }
 
   if (push && window.location.hash !== TAB_HASH[next]) {
     window.history.pushState({ tab: next }, '', TAB_HASH[next]);
@@ -3575,6 +3659,20 @@ on(els.favoritesGrid, 'click', (event) => {
   if (card) openMovie(Number(card.dataset.movieId), card);
 });
 
+on(els.profileEditToggle, 'click', () => setProfileEdit(!state.profileEditOpen));
+
+for (const container of [els.profileLastWatched, els.profileWatched]) {
+  on(container, 'click', (event) => {
+    const card = event.target.closest('[data-movie-id]');
+    if (card) openMovie(Number(card.dataset.movieId), card);
+  });
+}
+
+on(els.profileWatchedMore, 'click', () => {
+  state.shelfTab = 'watched';
+  setActiveTab('shelf', { push: true });
+});
+
 on(els.profileAvatarButton, 'click', () => {
   els.profileAvatarInput?.click();
 });
@@ -3602,6 +3700,19 @@ on(els.profileViewSelf, 'click', () => {
 
 on(els.profileListForm, 'submit', createList);
 on(els.profileLists, 'click', (event) => {
+  if (event.target.closest('[data-toggle-list-form]')) {
+    state.listFormOpen = !state.listFormOpen;
+    renderLists();
+    if (state.listFormOpen) {
+      els.profileListTitle.focus({ preventScroll: true });
+      // Centraliza para o formulário não abrir atrás da barra inferior.
+      els.profileListForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      els.profileLists.querySelector('[data-toggle-list-form]')?.focus();
+    }
+    return;
+  }
+
   const deleteButton = event.target.closest('[data-delete-list]');
 
   if (deleteButton) {
@@ -4870,10 +4981,17 @@ async function removeFavoriteFromShelf(movieId) {
 }
 
 function focusSearch() {
+  const mobile = window.matchMedia('(max-width: 1023px)').matches;
+
+  // No celular o perfil esconde o cabeçalho, onde fica a busca.
+  if (mobile && state.activeTab === 'profile') {
+    setActiveTab('shelf', { push: true, animate: false });
+  }
+
   els.searchInput.focus();
   els.searchInput.select();
 
-  if (window.matchMedia('(max-width: 1023px)').matches) {
+  if (mobile) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
@@ -6023,6 +6141,7 @@ async function boot() {
 
 // A navegação é ligada antes de qualquer chamada de API: as abas funcionam
 // mesmo se o carregamento dos dados falhar.
+setupLiquidGlass();
 setupDiscoverSentinel();
 setActiveTab('shelf', { animate: false });
 boot();

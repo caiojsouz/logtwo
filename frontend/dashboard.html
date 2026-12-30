@@ -21,10 +21,11 @@
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/assets/js/tailwind-config.js?v=20261112i"></script>
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261113b" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261230a" />
   </head>
   <body class="min-h-screen bg-zinc-950 font-sans text-zinc-100 antialiased lg:h-screen lg:overflow-hidden">
     <div class="cinema-bg grain relative min-h-screen lg:h-screen">
+      <div id="profile-ambient" class="profile-ambient" aria-hidden="true"></div>
       <div class="relative flex min-h-screen flex-col lg:h-screen lg:flex-row">
         <aside
           class="relative z-20 flex shrink-0 flex-col border-b border-panel/20 px-5 py-5 lg:h-screen lg:w-[320px] lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-8 lg:py-8"
@@ -531,239 +532,253 @@
               carregando perfil…
             </p>
 
-            <div id="profile-body" class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-              <section class="min-w-0 rounded-3xl border border-panel/25 bg-panel/[0.06] p-5 sm:p-7">
-                <div class="flex items-center justify-between gap-3">
-                  <p id="profile-eyebrow" class="micro-label">seu perfil</p>
+            <div id="profile-body" class="profile-body">
+              <div class="profile-identity">
+                <header class="flex items-start gap-4">
+                  <div id="profile-avatar" class="shrink-0"></div>
+                  <div class="min-w-0 flex-1 pt-3">
+                    <h2 id="profile-name" class="truncate text-2xl font-bold leading-tight tracking-[-0.04em] text-zinc-100"></h2>
+                    <p id="profile-role" class="mt-1 text-[13px] text-zinc-300/80"></p>
+                  </div>
+                  <a href="/dashboard.html" class="shrink-0 pt-2 font-display text-[30px] leading-none tracking-[-0.035em] text-zinc-100 lg:hidden">
+                    logtwo<span class="text-accent">.</span>
+                  </a>
+                </header>
+
+                <div class="mt-5 flex items-center justify-between gap-3">
+                  <div id="profile-last-watched" class="min-w-0"></div>
+                  <button
+                    type="button"
+                    id="profile-edit-toggle"
+                    aria-expanded="false"
+                    aria-controls="profile-edit"
+                    aria-label="Editar perfil"
+                    title="Editar perfil"
+                    class="liquid liquid-icon"
+                  >
+                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                      <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+                      <circle cx="16" cy="7" r="3" />
+                      <circle cx="8" cy="17" r="3" />
+                    </svg>
+                  </button>
                   <button
                     type="button"
                     id="profile-view-self"
-                    class="hidden rounded-full border border-panel/35 px-3 py-1.5 text-[9px] uppercase tracking-[0.14em] text-zinc-400 transition hover:border-accent/40 hover:text-zinc-100"
+                    class="liquid liquid-pill hidden shrink-0 text-xs font-semibold"
                   >
-                    Ver meu perfil
+                    Meu perfil
                   </button>
                 </div>
 
-                <div class="mt-5 flex items-center gap-4 sm:gap-5">
-                  <div id="profile-avatar" class="shrink-0"></div>
-                  <div class="min-w-0">
-                    <h2 id="profile-name" class="truncate font-display text-2xl leading-none tracking-[-0.02em] text-zinc-100 sm:text-3xl"></h2>
-                    <p id="profile-email" class="mt-2 truncate text-[11px] text-zinc-400"></p>
-                    <p id="profile-role" class="mt-2 text-[9px] uppercase tracking-[0.18em] text-accent/70">uma das duas poltronas</p>
-                  </div>
-                </div>
-
-                <div
-                  id="notifications-card"
-                  class="mt-5 hidden flex-wrap items-start justify-between gap-3 rounded-2xl border border-panel/25 bg-base/30 p-4"
-                >
-                  <div class="min-w-0">
-                    <p class="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-100">
-                      <svg class="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                        <path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6" />
-                        <path d="M10 20a2.4 2.4 0 0 0 4 0" />
-                      </svg>
-                      Notificações
-                    </p>
-                    <p id="notifications-status" class="mt-1 text-[9px] leading-relaxed text-zinc-400/70">
-                      Receba um aviso quando sua dupla registrar algo.
-                    </p>
-                  </div>
-                  <div class="flex shrink-0 flex-col items-end gap-2">
-                    <button
-                      type="button"
-                      id="notifications-button"
-                      class="rounded-full border border-accent/40 bg-accent/[0.08] px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-accent transition hover:border-accent hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Ativar Notificações
-                    </button>
-                    <button
-                      type="button"
-                      id="notifications-test"
-                      disabled
-                      class="rounded-full border border-panel/35 px-3 py-1.5 text-[8px] font-semibold uppercase tracking-[0.1em] text-zinc-300 transition hover:border-accent/40 hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      Testar Notificação Push
-                    </button>
-                  </div>
-                </div>
-
-                <div class="mt-6 rounded-2xl border border-panel/25 bg-base/30 p-4">
-                  <div class="flex items-center gap-4">
-                    <button
-                      type="button"
-                      id="profile-music-disc"
-                      aria-pressed="false"
-                      aria-label="Tocar música do perfil"
-                      title="Tocar música do perfil"
-                      class="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-panel/40 bg-panel/10 ring-1 ring-light/20 transition hover:ring-accent/40 sm:h-24 sm:w-24"
-                    >
-                      <span id="profile-music-cover" class="block h-full w-full"></span>
-                      <span class="pointer-events-none absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-base/60 bg-base/85"></span>
-                    </button>
-                    <div class="min-w-0 flex-1">
-                      <p class="micro-label flex items-center gap-1.5">
-                        <svg class="h-3 w-3 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                          <path d="M9 18V5l10-2v13" />
-                          <circle cx="6.5" cy="18" r="2.5" />
-                          <circle cx="16.5" cy="16" r="2.5" />
-                        </svg>
-                        música do perfil
-                      </p>
-                      <p id="profile-music-label" class="mt-1.5 truncate text-lg font-medium text-zinc-100">Sem música ainda</p>
-                      <p id="profile-music-status" class="mt-1 text-[10px] leading-relaxed text-zinc-400">Toque no disco para ouvir.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div id="profile-edit" class="mt-6">
-                  <div class="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      id="profile-avatar-button"
-                      class="rounded-full border border-panel/35 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-300 transition hover:border-accent/40 hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <span data-avatar-label>Trocar foto</span>
-                    </button>
-                    <button
-                      type="button"
-                      id="profile-avatar-remove"
-                      class="hidden rounded-full border border-danger/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-danger/80 transition hover:border-danger/50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Remover foto
-                    </button>
-                    <input
-                      id="profile-avatar-input"
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp,image/gif"
-                      class="hidden"
-                    />
-                  </div>
-                  <p class="mt-3 text-[9px] leading-relaxed text-zinc-400/60">
-                    A foto é comprimida no navegador e guardada no nosso banco (Turso). Ela continua
-                    aqui mesmo quando o servidor hiberna.
+                <div id="profile-edit" class="liquid liquid-panel mt-4 hidden p-5">
+                  <p id="profile-email" class="mb-5 truncate text-xs text-zinc-300/80"></p>
+              <div
+                id="notifications-card"
+                class="mb-6 hidden flex-wrap items-start justify-between gap-3 rounded-2xl border border-panel/25 bg-base/30 p-4"
+              >
+                <div class="min-w-0">
+                  <p class="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-100">
+                    <svg class="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6" />
+                      <path d="M10 20a2.4 2.4 0 0 0 4 0" />
+                    </svg>
+                    Notificações
                   </p>
-
-                  <div class="my-6 h-px bg-panel/25"></div>
-
-                  <form id="profile-name-form" class="space-y-3" novalidate>
-                    <label for="profile-name-input" class="micro-label block">como quer ser chamada(o)</label>
-                    <div class="flex flex-col gap-2 sm:flex-row">
-                      <input
-                        id="profile-name-input"
-                        type="text"
-                        name="name"
-                        minlength="2"
-                        maxlength="60"
-                        autocomplete="name"
-                        required
-                        class="min-w-0 flex-1 rounded-xl border border-panel/30 bg-base/50 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-400/40 transition focus:border-accent/60 focus:outline-none"
-                      />
-                      <button
-                        type="submit"
-                        class="rounded-full bg-accent px-4 py-2.5 text-[11px] font-semibold text-base transition hover:bg-light disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Salvar nome
-                      </button>
-                    </div>
-                    <p id="profile-name-hint" class="text-[9px] leading-relaxed text-zinc-400/60">
-                      Esse nome aparece para a sua dupla em todo o diário.
-                    </p>
-                  </form>
-
-                  <div class="my-6 h-px bg-panel/25"></div>
-
-                  <div id="profile-song-picker" class="space-y-3">
-                    <div>
-                      <label for="song-search" class="micro-label block">música do perfil</label>
-                      <p class="mt-1.5 text-[10px] leading-relaxed text-zinc-400/60">
-                        Busque uma faixa no iTunes e escolha a que vai girar no seu vinil.
-                      </p>
-                    </div>
-                    <form id="profile-song-search-form" class="flex flex-col gap-2 sm:flex-row sm:items-center" novalidate>
-                      <input
-                        id="song-search"
-                        type="text"
-                        placeholder="Busque uma música..."
-                        autocomplete="off"
-                        maxlength="120"
-                        class="min-w-0 flex-1 rounded-xl border border-panel/30 bg-base/50 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-400/40 transition focus:border-accent/60 focus:outline-none"
-                      />
-                      <button
-                        type="submit"
-                        id="song-search-submit"
-                        class="shrink-0 rounded-full border border-accent/40 bg-accent/[0.08] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent transition hover:border-accent hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Buscar
-                      </button>
-                    </form>
-                    <div
-                      id="search-results"
-                      class="hidden overflow-hidden rounded-xl border border-panel/25 bg-base/40"
-                    ></div>
-                  </div>
+                  <p id="notifications-status" class="mt-1 text-[9px] leading-relaxed text-zinc-400/70">
+                    Receba um aviso quando sua dupla registrar algo.
+                  </p>
                 </div>
-              </section>
-
-              <section class="min-w-0 rounded-3xl border border-panel/25 bg-panel/[0.04] p-5 sm:p-7">
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <p class="micro-label">filmes favoritos</p>
-                    <h2 id="profile-favorites-title" class="mt-1 font-display text-2xl leading-none tracking-[-0.02em] text-zinc-100 sm:text-4xl">
-                      Quatro filmes para levar<span class="text-accent">.</span>
-                    </h2>
-                  </div>
-                  <p id="favorites-count" class="text-[10px] uppercase tracking-[0.16em] text-zinc-400">0/4</p>
+                <div class="flex shrink-0 flex-col items-end gap-2">
+                  <button
+                    type="button"
+                    id="notifications-button"
+                    class="rounded-full border border-accent/40 bg-accent/[0.08] px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-accent transition hover:border-accent hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Ativar Notificações
+                  </button>
+                  <button
+                    type="button"
+                    id="notifications-test"
+                    disabled
+                    class="rounded-full border border-panel/35 px-3 py-1.5 text-[8px] font-semibold uppercase tracking-[0.1em] text-zinc-300 transition hover:border-accent/40 hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Testar Notificação Push
+                  </button>
                 </div>
-                <p id="profile-favorites-hint" class="mt-2 max-w-lg text-[11px] leading-relaxed text-zinc-400">
-                  Escolha até quatro títulos que definem o seu lado da estante. Você pode trocar
-                  quando quiser.
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  id="profile-avatar-button"
+                  class="rounded-full border border-panel/35 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-300 transition hover:border-accent/40 hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <span data-avatar-label>Trocar foto</span>
+                </button>
+                <button
+                  type="button"
+                  id="profile-avatar-remove"
+                  class="hidden rounded-full border border-danger/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-danger/80 transition hover:border-danger/50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Remover foto
+                </button>
+                <input
+                  id="profile-avatar-input"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  class="hidden"
+                />
+              </div>
+              <p class="mt-3 text-[9px] leading-relaxed text-zinc-400/60">
+                A foto é comprimida no navegador e guardada no nosso banco (Turso). Ela continua
+                aqui mesmo quando o servidor hiberna.
+              </p>
+
+              <div class="my-6 h-px bg-panel/25"></div>
+
+              <form id="profile-name-form" class="space-y-3" novalidate>
+                <label for="profile-name-input" class="micro-label block">como quer ser chamada(o)</label>
+                <div class="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    id="profile-name-input"
+                    type="text"
+                    name="name"
+                    minlength="2"
+                    maxlength="60"
+                    autocomplete="name"
+                    required
+                    class="min-w-0 flex-1 rounded-xl border border-panel/30 bg-base/50 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-400/40 transition focus:border-accent/60 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    class="rounded-full bg-accent px-4 py-2.5 text-[11px] font-semibold text-base transition hover:bg-light disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Salvar nome
+                  </button>
+                </div>
+                <p id="profile-name-hint" class="text-[9px] leading-relaxed text-zinc-400/60">
+                  Esse nome aparece para a sua dupla em todo o diário.
                 </p>
+              </form>
 
-                <div id="favorites-grid" class="mt-5 grid grid-cols-4 gap-2 sm:mt-6 sm:gap-4"></div>
-              </section>
+              <div class="my-6 h-px bg-panel/25"></div>
 
-              <section class="min-w-0 rounded-3xl border border-panel/25 bg-panel/[0.04] p-5 sm:p-7 xl:col-span-2">
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <p class="micro-label">listas</p>
-                    <h2 id="profile-lists-title" class="mt-1 font-display text-2xl leading-none tracking-[-0.02em] text-zinc-100 sm:text-4xl">
-                      Suas listas<span class="text-accent">.</span>
-                    </h2>
-                  </div>
-                  <p id="profile-lists-count" class="text-[10px] uppercase tracking-[0.16em] text-zinc-400"></p>
+              <div id="profile-song-picker" class="space-y-3">
+                <div>
+                  <label for="song-search" class="micro-label block">música do perfil</label>
+                  <p class="mt-1.5 text-[10px] leading-relaxed text-zinc-400/60">
+                    Busque uma faixa no iTunes e escolha a que vai girar no seu vinil.
+                  </p>
                 </div>
-                <p id="profile-lists-hint" class="mt-2 max-w-xl text-[11px] leading-relaxed text-zinc-400"></p>
-
-                <form id="profile-list-form" class="mt-5 hidden flex-col gap-2" novalidate>
-                  <div class="flex flex-col gap-2 sm:flex-row">
-                    <input
-                      id="profile-list-title"
-                      type="text"
-                      maxlength="60"
-                      autocomplete="off"
-                      placeholder="Nome da nova lista (ex: Animes do Caio)"
-                      class="min-w-0 flex-1 rounded-xl border border-panel/30 bg-base/50 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-400/40 transition focus:border-accent/60 focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      id="profile-list-create"
-                      class="shrink-0 rounded-full bg-accent px-4 py-2.5 text-[11px] font-semibold text-base transition hover:bg-light disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Criar lista
-                    </button>
-                  </div>
-                  <textarea
-                    id="profile-list-description"
-                    rows="3"
-                    maxlength="280"
-                    placeholder="Sobre o que é esta lista? (opcional)"
-                    class="w-full bg-zinc-900 border border-zinc-800 text-zinc-100 rounded-lg p-3 text-sm focus:outline-none focus:border-zinc-600 resize-none"
-                  ></textarea>
+                <form id="profile-song-search-form" class="flex flex-col gap-2 sm:flex-row sm:items-center" novalidate>
+                  <input
+                    id="song-search"
+                    type="text"
+                    placeholder="Busque uma música..."
+                    autocomplete="off"
+                    maxlength="120"
+                    class="min-w-0 flex-1 rounded-xl border border-panel/30 bg-base/50 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-400/40 transition focus:border-accent/60 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    id="song-search-submit"
+                    class="shrink-0 rounded-full border border-accent/40 bg-accent/[0.08] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent transition hover:border-accent hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Buscar
+                  </button>
                 </form>
+                <div
+                  id="search-results"
+                  class="hidden overflow-hidden rounded-xl border border-panel/25 bg-base/40"
+                ></div>
+              </div>
 
-                <div id="profile-lists" class="mt-6 space-y-7"></div>
-              </section>
+                  <button
+                    type="button"
+                    data-logout
+                    class="mt-6 w-full rounded-full border border-white/15 px-4 py-2.5 text-xs font-semibold text-zinc-200 transition hover:border-white/30 lg:hidden"
+                  >
+                    Sair do diário
+                  </button>
+                </div>
+
+                <section class="profile-section mt-8">
+                  <h3 class="profile-label">
+                    <span id="profile-favorites-title">meus favoritos</span>
+                    <span id="favorites-count" class="profile-count">0/4</span>
+                  </h3>
+                  <div class="profile-mosaic">
+                    <div id="favorites-grid" class="contents"></div>
+                    <div class="profile-vinyl">
+                      <button
+                        type="button"
+                        id="profile-music-disc"
+                        aria-pressed="false"
+                        aria-label="Tocar música do perfil"
+                        title="Tocar música do perfil"
+                        class="profile-vinyl-disc"
+                      >
+                        <span id="profile-music-cover" class="block h-full w-full"></span>
+                        <span class="profile-vinyl-hole" aria-hidden="true"></span>
+                      </button>
+                      <p id="profile-music-label" class="profile-vinyl-label">Sem música ainda</p>
+                      <p id="profile-music-status" class="sr-only" aria-live="polite"></p>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <div class="profile-shelves">
+                <section id="profile-songs-section" class="profile-section hidden">
+                  <h3 class="profile-label">trilhas <span id="profile-songs-count" class="profile-count"></span></h3>
+                  <div id="profile-songs" class="profile-grid"></div>
+                </section>
+
+                <section id="profile-watched-section" class="profile-section hidden">
+                  <h3 class="profile-label">
+                    <button type="button" id="profile-watched-more" class="profile-label-link">
+                      filmes
+                      <span id="profile-watched-count" class="profile-count"></span>
+                      <svg class="h-4 w-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 5 7 7-7 7" />
+                      </svg>
+                    </button>
+                  </h3>
+                  <div id="profile-watched" class="profile-grid"></div>
+                </section>
+
+                <div id="profile-lists" class="space-y-8">
+                  <div id="profile-lists-main"></div>
+              <form id="profile-list-form" class="hidden flex-col gap-2" novalidate>
+                <div class="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    id="profile-list-title"
+                    type="text"
+                    maxlength="60"
+                    autocomplete="off"
+                    placeholder="Nome da nova lista (ex: Animes do Caio)"
+                    class="min-w-0 flex-1 rounded-xl border border-panel/30 bg-base/50 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-400/40 transition focus:border-accent/60 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    id="profile-list-create"
+                    class="shrink-0 rounded-full bg-accent px-4 py-2.5 text-[11px] font-semibold text-base transition hover:bg-light disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Criar lista
+                  </button>
+                </div>
+                <textarea
+                  id="profile-list-description"
+                  rows="3"
+                  maxlength="280"
+                  placeholder="Sobre o que é esta lista? (opcional)"
+                  class="w-full resize-none rounded-xl border border-panel/30 bg-base/50 p-3.5 text-sm text-zinc-100 placeholder:text-zinc-400/40 transition focus:border-accent/60 focus:outline-none"
+                ></textarea>
+              </form>
+                  <div id="profile-lists-partner"></div>
+                </div>
+              </div>
             </div>
           </section>
         </main>
@@ -944,63 +959,65 @@
       aria-label="Navegação principal"
       class="bottom-nav fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] pt-2 lg:hidden"
     >
-      <div
-        class="mx-auto flex w-full max-w-sm items-center justify-around rounded-[28px] border border-white/10 bg-zinc-950/85 px-2 py-2 shadow-cinema backdrop-blur-xl"
-      >
-        <button
-          type="button"
-          data-tab="timeline"
-          aria-label="Timeline"
-          aria-current="false"
-          class="bottom-nav-button relative flex items-center justify-center rounded-full p-3 text-zinc-500 transition-all duration-300 ease-out scale-100 hover:text-zinc-300 hover:scale-110 active:scale-95"
-        >
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" />
-          </svg>
-        </button>
+      <div class="mx-auto flex w-full max-w-sm items-center gap-3">
+        <div class="liquid liquid-bar" data-liquid>
+          <span class="liquid-lens" aria-hidden="true"></span>
+          <button
+            type="button"
+            data-tab="timeline"
+            aria-label="Timeline"
+            aria-current="false"
+            class="bottom-nav-button"
+          >
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" />
+            </svg>
+          </button>
 
-        <button
-          type="button"
-          data-tab="shelf"
-          aria-label="Estante"
-          aria-current="page"
-          class="bottom-nav-button is-active relative flex items-center justify-center rounded-full p-3 text-zinc-500 transition-all duration-300 ease-out scale-100 hover:text-zinc-300 hover:scale-110 active:scale-95"
-        >
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <path d="M5 4v16M10 4v16M15 4v16M3 20h18" />
-          </svg>
-        </button>
+          <button
+            type="button"
+            data-tab="shelf"
+            aria-label="Estante"
+            aria-current="page"
+            class="bottom-nav-button is-active"
+          >
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 4v16M10 4v16M15 4v16M3 20h18" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            data-tab="profile"
+            aria-label="Perfil"
+            aria-current="false"
+            class="bottom-nav-button"
+          >
+            <span
+              id="bottom-nav-avatar"
+              aria-hidden="true"
+              class="bottom-nav-avatar"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.4" />
+                <path d="M5 20c.8-3.7 3.5-5.6 7-5.6s6.2 1.9 7 5.6" />
+              </svg>
+            </span>
+          </button>
+        </div>
 
         <button
           type="button"
           data-nav-action="quick"
           aria-label="Buscar ou sortear"
           aria-haspopup="dialog"
-          class="bottom-nav-button relative flex items-center justify-center rounded-full p-3 text-zinc-500 transition-all duration-300 ease-out scale-100 hover:text-zinc-300 hover:scale-110 active:scale-95"
+          data-liquid
+          class="liquid liquid-orb"
         >
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m16.5 16.5 4 4" />
           </svg>
-        </button>
-
-        <button
-          type="button"
-          data-tab="profile"
-          aria-label="Perfil"
-          aria-current="false"
-          class="bottom-nav-button relative flex items-center justify-center rounded-full p-3 text-zinc-500 transition-all duration-300 ease-out scale-100 active:scale-95"
-        >
-          <span
-            id="bottom-nav-avatar"
-            aria-hidden="true"
-            class="bottom-nav-avatar flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-transparent bg-panel/20 text-zinc-400 opacity-70 transition-all duration-300 ease-out hover:opacity-100 hover:scale-110 active:scale-95"
-          >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <circle cx="12" cy="8" r="3.4" />
-              <path d="M5 20c.8-3.7 3.5-5.6 7-5.6s6.2 1.9 7 5.6" />
-            </svg>
-          </span>
         </button>
       </div>
     </nav>
@@ -1097,6 +1114,6 @@
     </div>
 
     <script src="/assets/js/config.js"></script>
-    <script type="module" src="/assets/js/dashboard.js?v=20261118c"></script>
+    <script type="module" src="/assets/js/dashboard.js?v=20261230a"></script>
   </body>
 </html>
