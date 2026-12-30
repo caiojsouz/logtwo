@@ -271,22 +271,405 @@ textarea {
   color: var(--logtwo-accent);
 }
 
-.bottom-nav .bottom-nav-button.is-active {
-  background: rgba(39, 39, 42, 0.8);
+/* ---------- Liquid Glass ---------- */
+
+.liquid {
+  --liquid-lens: ;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0.1)),
+    rgba(20, 24, 34, 0.34);
   color: #fafafa;
-  transform: scale(1.1);
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.35);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 14px rgba(255, 255, 255, 0.07),
+    0 14px 34px -14px rgba(0, 0, 0, 0.75);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7);
+  backdrop-filter: blur(14px) saturate(1.7);
 }
 
-.bottom-nav .bottom-nav-button.is-active:active {
-  transform: scale(1.02);
+/* Com refração (Chromium) o desfoque é menor, para a curvatura aparecer. */
+.liquid[style*='--liquid-lens'] {
+  backdrop-filter: var(--liquid-lens) blur(5px) saturate(1.7);
 }
 
-.bottom-nav .bottom-nav-button.is-active .bottom-nav-avatar {
+.liquid-icon,
+.liquid-pill,
+.liquid-orb {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+}
+
+.liquid-icon:active,
+.liquid-pill:active,
+.liquid-orb:active {
+  transform: scale(0.94);
+}
+
+.liquid-icon {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.liquid-icon.is-active {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.liquid-pill {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+}
+
+.liquid-panel {
+  border-radius: 28px;
+}
+
+.liquid-panel p,
+.liquid-panel label {
+  color: #d4d4d8;
+}
+
+.liquid-panel p:not(.micro-label) {
+  font-size: 0.75rem;
+}
+
+#profile-avatar-button {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.liquid-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.liquid-bar {
+  display: grid;
+  height: 64px;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 5px;
+  border-radius: 999px;
+}
+
+.liquid-orb {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+/* Gota que desliza até a aba ativa. */
+.liquid-lens {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 3);
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14));
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.2),
+    0 4px 14px -4px rgba(0, 0, 0, 0.4);
+  transform: translateX(calc(var(--nav-index, 1) * 100%));
+  transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.5, 1);
+}
+
+.bottom-nav-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: rgba(250, 250, 250, 0.82);
+  transition: color 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bottom-nav-button.is-active {
+  color: #fff;
+}
+
+.bottom-nav-button:active {
+  transform: scale(0.92);
+}
+
+.bottom-nav-avatar {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+}
+
+.bottom-nav-button.is-active .bottom-nav-avatar {
+  border-color: #fff;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid {
+    background: #1b2029;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Perfil ---------- */
+
+.profile-ambient {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 45% at 100% 8%, #12356f, transparent 75%),
+    linear-gradient(180deg, #081631, #050b18 55%, #040812);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.is-profile .profile-ambient {
   opacity: 1;
-  transform: scale(1.1);
-  border-color: #f4f4f5;
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.4);
+}
+
+.profile-ambient img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(70px) saturate(1.3);
+  opacity: 0.12;
+  transform: scale(1.3);
+}
+
+@media (max-width: 1023px) {
+  /* No celular o perfil ocupa a tela toda, como um passaporte. */
+  .is-profile aside,
+  .is-profile main > header {
+    display: none;
+  }
+
+  .is-profile .toast-container {
+    bottom: 6.5rem;
+  }
+}
+
+.profile-body {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.profile-body.hidden {
+  display: none;
+}
+
+.profile-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 1280px) {
+  .profile-body:not(.hidden) {
+    display: grid;
+    max-width: 68rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+
+  .profile-shelves {
+    margin-top: 0;
+  }
+}
+
+/* O título vem antes no HTML (leitores de tela) e aparece sob o conteúdo. */
+.profile-section:not(.hidden) {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.7rem;
+}
+
+.profile-label,
+.profile-label-link {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fafafa;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.3;
+}
+
+.profile-count {
+  color: #a1a1aa;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.profile-mosaic {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.profile-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.profile-tile-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.profile-mosaic #favorites-grid > :first-child {
+  grid-row: span 2;
+  aspect-ratio: auto;
+  border-width: 2px;
+  border-radius: 18px;
+}
+
+.profile-quote {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3.5rem 1rem 1rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85) 70%);
+  color: #f4f4f5;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.profile-song {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: #10192b;
+  color: #fff;
+}
+
+.profile-song:nth-child(n + 5) {
+  border-radius: 4px;
+}
+
+.profile-song img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55);
+}
+
+.profile-song-text {
+  position: absolute;
+  inset: 0;
+  fill: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+.profile-song-play {
+  position: absolute;
+  inset: 29%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.profile-song.is-playing {
+  border-color: #fff;
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.profile-vinyl {
+  display: flex;
+  aspect-ratio: 2 / 3;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.profile-vinyl-disc {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+}
+
+.profile-vinyl-hole {
+  position: absolute;
+  inset: 41%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: #081631;
+}
+
+.profile-vinyl-disc:not(:has(img)) .profile-vinyl-hole {
+  display: none;
+}
+
+.profile-vinyl-label {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #e4e4e7;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 [data-panel].hidden {
