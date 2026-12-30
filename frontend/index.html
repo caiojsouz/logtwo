@@ -24,10 +24,11 @@
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/assets/js/tailwind-config.js"></script>
-    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261230b" />
   </head>
   <body class="min-h-screen bg-zinc-950 font-sans text-zinc-100 antialiased">
     <div class="cinema-bg grain relative min-h-screen overflow-hidden">
+      <div class="ambient" aria-hidden="true"></div>
       <div
         aria-hidden="true"
         class="pointer-events-none absolute -right-48 top-1/2 hidden h-[620px] w-[620px] -translate-y-1/2 sm:block"
@@ -65,7 +66,7 @@
             ></div>
 
             <div
-              class="relative rounded-[30px] border border-panel/40 bg-[#0b0d0c]/85 p-6 shadow-cinema backdrop-blur-xl sm:p-8"
+              class="relative rounded-[30px] glass-card p-6 sm:p-8"
             >
               <div class="grid grid-cols-2 border-b border-panel/30" role="tablist" aria-label="Acesso">
                 <button
@@ -231,6 +232,6 @@
     </div>
 
     <script src="/assets/js/config.js"></script>
-    <script type="module" src="/assets/js/auth-page.js"></script>
+    <script type="module" src="/assets/js/auth-page.js?v=20261230b"></script>
   </body>
 </html>

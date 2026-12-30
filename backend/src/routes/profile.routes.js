@@ -64,6 +64,12 @@ function parseTrackId(rawValue) {
   throw new AppError(400, 'Identificador da música inválido.');
 }
 
+function parseColor(rawValue) {
+  if (rawValue === null) return null;
+  if (typeof rawValue === 'string' && /^#[0-9a-f]{6}$/i.test(rawValue)) return rawValue.toLowerCase();
+  throw new AppError(400, 'Escolha uma cor válida.');
+}
+
 function validateSongTimes(start, end) {
   if (
     typeof start !== 'number' || !Number.isFinite(start) ||
@@ -105,7 +111,7 @@ async function loadUser(userId) {
   return one(
     `SELECT id, name, email, avatar_data, profile_song_audio_url, profile_song_cover_url,
             profile_song_title, profile_song_track_id, profile_song_artist_name,
-            profile_song_start_time, profile_song_end_time, created_at
+            profile_song_start_time, profile_song_end_time, profile_color, created_at
        FROM users
       WHERE id = ?`,
     [userId],
@@ -116,7 +122,7 @@ async function loadPublicUser(userId) {
   return one(
     `SELECT id, name, avatar_data, profile_song_audio_url, profile_song_cover_url,
             profile_song_title, profile_song_track_id, profile_song_artist_name,
-            profile_song_start_time, profile_song_end_time, created_at
+            profile_song_start_time, profile_song_end_time, profile_color, created_at
        FROM users
       WHERE id = ?`,
     [userId],
@@ -168,7 +174,7 @@ router.put(
     const hasStart = has('profileSongStartTime');
     const hasEnd = has('profileSongEndTime');
 
-    if (!has('name') && !songFields.some(([key]) => has(key)) && !hasStart && !hasEnd) {
+    if (!has('name') && !has('profileColor') && !songFields.some(([key]) => has(key)) && !hasStart && !hasEnd) {
       throw new AppError(400, 'Nada para atualizar no perfil.');
     }
 
@@ -186,6 +192,11 @@ router.put(
 
       fields.push('name = ?');
       values.push(name);
+    }
+
+    if (has('profileColor')) {
+      fields.push('profile_color = ?');
+      values.push(parseColor(body.profileColor));
     }
 
     const songValues = new Map();

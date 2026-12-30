@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
   profile_song_artist_name TEXT,
   profile_song_start_time REAL NOT NULL DEFAULT 0,
   profile_song_end_time REAL NOT NULL DEFAULT 30,
+  -- Cor de fundo do perfil (#rrggbb); NULL usa o fundo automático.
+  profile_color TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 

@@ -1,5 +1,8 @@
+import { applyRememberedTheme } from './theme.js';
 import { api, logout } from './api.js';
 import { hideBootScreen, showBootError, toast } from './ui.js';
+
+applyRememberedTheme();
 
 const choiceState = document.querySelector('#choice-state');
 const pendingState = document.querySelector('#pending-state');

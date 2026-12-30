@@ -1,5 +1,8 @@
+import { applyRememberedTheme } from './theme.js';
 import { api, ApiError, redirectForDiary } from './api.js';
 import { hideBootScreen, showBootError } from './ui.js';
+
+applyRememberedTheme();
 
 const form = document.querySelector('#auth-form');
 const nameField = document.querySelector('#name-field');
