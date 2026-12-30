@@ -21,7 +21,7 @@
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/assets/js/tailwind-config.js?v=20261112i"></script>
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261230b" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261230c" />
   </head>
   <body class="min-h-screen bg-zinc-950 font-sans text-zinc-100 antialiased lg:h-screen lg:overflow-hidden">
     <div class="cinema-bg grain relative min-h-screen lg:h-screen">
@@ -726,6 +726,14 @@
                   <h3 class="profile-label">
                     <span id="profile-favorites-title">meus favoritos</span>
                     <span id="favorites-count" class="profile-count">0/4</span>
+                    <button
+                      type="button"
+                      id="favorites-edit"
+                      aria-pressed="false"
+                      class="liquid liquid-pill ml-auto shrink-0 text-xs font-semibold tracking-normal"
+                    >
+                      Trocar
+                    </button>
                   </h3>
                   <div class="profile-mosaic">
                     <div id="favorites-grid" class="contents"></div>
@@ -817,6 +825,44 @@
           class="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-[26px] glass-sheet animate-scale-in sm:rounded-[30px]"
         >
           <div id="modal-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="favorite-modal"
+      class="fixed inset-0 z-[60] hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="favorite-modal-title"
+    >
+      <div data-close-favorite-modal class="glass-veil absolute inset-0"></div>
+      <div class="pointer-events-none relative flex h-full items-center justify-center p-4">
+        <div class="glass-sheet pointer-events-auto flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-[28px] p-5 animate-scale-in">
+          <div class="flex items-start justify-between gap-4">
+            <h2 id="favorite-modal-title" class="min-w-0 text-xl font-bold leading-tight tracking-[-0.04em] text-zinc-100"></h2>
+            <button
+              type="button"
+              data-close-favorite-modal
+              aria-label="Fechar"
+              class="liquid liquid-sm flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          <input
+            id="favorite-search"
+            type="search"
+            autocomplete="off"
+            maxlength="80"
+            placeholder="Buscar qualquer filme…"
+            aria-label="Buscar filme para os favoritos"
+            class="mt-4 w-full rounded-full border border-white/20 bg-black/30 px-4 py-3 text-base text-zinc-100 placeholder:text-zinc-300/70 focus:border-white/50 focus:outline-none"
+          />
+          <p id="favorite-status" class="mt-4 text-xs text-zinc-300" role="status"></p>
+          <div id="favorite-options" class="mt-3 grid min-h-0 grid-cols-3 gap-3 overflow-y-auto overscroll-contain sm:grid-cols-4"></div>
         </div>
       </div>
     </div>
@@ -1133,6 +1179,6 @@
     </div>
 
     <script src="/assets/js/config.js"></script>
-    <script type="module" src="/assets/js/dashboard.js?v=20261230b"></script>
+    <script type="module" src="/assets/js/dashboard.js?v=20261230c"></script>
   </body>
 </html>

@@ -80,6 +80,7 @@ Abra `http://localhost:3000`. O Express serve a API e o frontend no mesmo host, 
 | `DELETE` | `/api/profile/avatar` | remove a foto |
 | `GET` | `/api/profile/favorites` | lista os favoritos |
 | `POST` | `/api/profile/favorites` | adiciona favorito (`{ "movieId": 550 }`), limite de 4 |
+| `PUT` | `/api/profile/favorites/:movieId` | troca um favorito por outro na mesma posição (`{ "movieId": 550 }`) |
 | `DELETE` | `/api/profile/favorites/:movieId` | remove um favorito |
 
 ---
